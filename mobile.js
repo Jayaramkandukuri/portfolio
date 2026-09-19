@@ -7,8 +7,8 @@
     if (window.innerWidth > 768) return;
 
     // ── 1. Config ─────────────────────────────────────────────
-    const SECTION_IDS  = ['about', 'education', 'skills', 'Certificates', 'projects', 'contact'];
-    const NAV_TO_INDEX = { 'about':1, 'education':2, 'skills':3, 'certs':4, 'projects':5, 'contact':6 };
+    const SECTION_IDS  = ['about', 'education', 'skills', 'Certificates', 'projects', 'publications', 'contact'];
+    const NAV_TO_INDEX = { 'about':1, 'education':2, 'skills':3, 'certs':4, 'projects':5, 'publications':6, 'contact':7 };
 
     let currentIndex = 0;
     let isAnimating  = false;
@@ -22,6 +22,7 @@
         <button class="mobile-nav-item" data-target="skills"><i class="fas fa-code"></i><span>Skills</span></button>
         <button class="mobile-nav-item" data-target="certs"><i class="fas fa-award"></i><span>Certs</span></button>
         <button class="mobile-nav-item" data-target="projects"><i class="fas fa-folder-open"></i><span>Projects</span></button>
+        <button class="mobile-nav-item" data-target="publications"><i class="fas fa-book"></i><span>Papers</span></button>
         <button class="mobile-nav-item" data-target="contact"><i class="fas fa-envelope"></i><span>Contact</span></button>
     `;
     document.body.appendChild(nav);

@@ -16,7 +16,7 @@
         <!-- <div class="card" style="position: absolute; right: 90px; top: 50%; transform: translateY(-50%);"> -->
         <div class="card hero-card">
             <h1 class="typing-text" id="typing-hero">Jayaram Kandukuri</h1>
-            <h2>Electronics and Communication</h2>
+            <!-- <h2>Electronics and Communication</h2> -->
             <div class="social-links">
                 <a href="https://github.com/Jayaramkandukuri" target="_blank" title="GitHub"><i class="fab fa-github"></i></a>
                 <a href="https://www.linkedin.com/in/jayaram-kandukuri/" target="_blank" title="Linkedin"><i class="fab fa-linkedin"></i></a>
@@ -286,6 +286,47 @@
 
             </div>
         </section>
+
+        <section id="publications" class="card fade-in">
+            <h2>Publications</h2>
+            <div class="pub-grid">
+                <article class="pub-card">
+                    <div class="pub-badge"><i class="fas fa-file-alt"></i></div>
+                    <div class="pub-info">
+                        <div class="pub-meta">
+                            <span class="pub-type">IEEE Conference Publication</span>
+                            <!-- TODO: replace with exact date / conference name from the Xplore page -->
+                            <span class="pub-date"><i class="far fa-calendar-alt"></i> 2025</span>
+                        </div>
+                        <h3>Enhancing AES Security Through Simulated Power Trace Analysis and DPA Resistance</h3>
+                        <p class="pub-authors">Chella Amala, <strong>Jayaram Kandukuri</strong>, Burra Subbarao, Trinadh Sundar Katta, Jayendra Kumar, Priyanka Singh, Banee Bandana Das, Saswat Kumar Ram, Saraju P. Mohanty</p>
+                        <p class="pub-abstract">A simulation-based framework that hardens AES-128 against Differential Power Analysis (DPA) using XOR masking and least-significant-bit (LSB) randomization, evaluated with a Python DPA attack model.</p>
+                        <ul class="pub-points">
+                            <li>Designed two Python power trace generators: a baseline and an enhanced one with masking and LSB randomization</li>
+                            <li>Implemented AES in Verilog and synthesized it in Xilinx Vivado to produce the RTL schematic and simulation waveforms</li>
+                            <li>Generated 1,000 power traces of 4,020 sample points each for standard and enhanced AES</li>
+                            <li>Built a Difference-of-Means DPA attack on the first-round S-box output, testing all 256 key guesses</li>
+                            <li>Peak power dropped from about 35 to about 25 units, with more obscured trace patterns and a lower DPA success rate</li>
+                        </ul>
+                        <div class="project-tech-tags">
+                            <span class="tech-tag">AES-128</span>
+                            <span class="tech-tag">Side-Channel Attacks</span>
+                            <span class="tech-tag">DPA</span>
+                            <span class="tech-tag">Python</span>
+                            <span class="tech-tag">Verilog</span>
+                            <span class="tech-tag">Xilinx Vivado</span>
+                        </div>
+                        <div class="pub-footer">
+                            <a href="https://ieeexplore.ieee.org/document/11400217" target="_blank" class="cert-verify-btn">
+                                <i class="fas fa-external-link-alt"></i> View on IEEE Xplore
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+
 
         <section id="contact" class="card fade-in">
             <h2>Get In Touch</h2>
@@ -560,6 +601,7 @@
             { id: 'skills', label: 'Skills' },
             { id: 'Certificates', label: 'Certifications' },
             { id: 'projects', label: 'Projects' },
+            { id: 'publications', label: 'Publications' },
             { id: 'contact', label: 'Contact' }
         ];
 
