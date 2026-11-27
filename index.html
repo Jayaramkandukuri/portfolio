@@ -2,847 +2,1087 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jayaram Kandukuri Portfolio</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0d0d0d">
+    <title>Jayaram Kandukuri | Interactive Web Portfolio</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@600;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #0d0d0d;
+            --surface: #0d0d0d;
+            --surface-2: #141414;
+            --text: #f4f4f6;
+            --muted: #9ca3af;
+            --gold: #f39c12;
+            --gold-soft: rgba(243, 156, 18, 0.12);
+            --gold-border: rgba(243, 156, 18, 0.35);
+            --card: rgba(13, 13, 13, 0.88);
+            --border: rgba(255, 255, 255, 0.08);
+            --transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            --pw: 160px; /* pill width on mobile, set by JS */
+        }
+
+        body.light-mode {
+            --bg: #f4f4ef;
+            --surface: #ffffff;
+            --surface-2: #f8f8f5;
+            --text: #141416;
+            --muted: #52525b;
+            --card: rgba(255, 255, 255, 0.92);
+            --border: rgba(0, 0, 0, 0.09);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body { height: 100%; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            overflow: hidden;
+            height: 100vh;
+            height: 100dvh;
+            width: 100vw;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+
+        h1, h2, h3 { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        .top-hud {
+            position: fixed;
+            top: calc(16px + env(safe-area-inset-top));
+            right: 20px;
+            z-index: 500;
+        }
+
+        .hud-btn {
+            background: var(--card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            color: var(--text);
+            width: 42px; height: 42px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.05rem;
+            transition: var(--transition);
+        }
+        .hud-btn:hover { border-color: var(--gold); transform: scale(1.06); }
+
+        #web-viewport {
+            position: fixed; inset: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            cursor: grab;
+            touch-action: none;
+            background-color: var(--bg);
+        }
+        #web-viewport:active { cursor: grabbing; }
+
+        #bg-canvas {
+            position: absolute; inset: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .bg-photo-wrap {
+            position: absolute;
+            top: 0; right: 0;
+            width: 34%; height: 100%;
+            pointer-events: none;
+            z-index: 3;
+            overflow: hidden;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-top: 30px;
+        }
+        .bg-photo-wrap img {
+            width: 100%; height: 100%;
+            object-fit: contain;
+            object-position: bottom center;
+            display: block;
+        }
+        .bg-photo-fade {
+            position: absolute; inset: 0;
+            background: linear-gradient(to top, var(--bg) 0%, transparent 15%);
+            transition: background 0.4s ease;
+        }
+
+        #web-world {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%;
+            transform-origin: 0 0;
+            transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: transform;
+            z-index: 4;
+        }
+        #web-world.dragging { transition: none; }
+
+        #web-lines {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%;
+            overflow: visible;
+            pointer-events: none;
+        }
+
+        .web-edge {
+            stroke: rgba(243, 156, 18, 0.35);
+            stroke-width: 1.6;
+            fill: none;
+            transition: stroke 0.25s ease, stroke-width 0.25s ease;
+        }
+        .web-edge.secondary { stroke: rgba(255, 255, 255, 0.18); stroke-dasharray: 5 5; }
+        body.light-mode .web-edge.secondary { stroke: rgba(0, 0, 0, 0.18); }
+        .web-edge.highlighted {
+            stroke: var(--gold);
+            stroke-width: 2.6;
+            filter: drop-shadow(0 0 6px rgba(243, 156, 18, 0.7));
+        }
+        .edge-pulse { fill: var(--gold); }
+
+        /* Nodes are positioned with transform (GPU) — left/top stay 0 */
+        .web-node {
+            position: absolute;
+            left: 0; top: 0;
+            cursor: pointer;
+            z-index: 10;
+            will-change: transform;
+        }
+        .web-node:hover { z-index: 30; }
+
+        .node-hub {
+            background: var(--card);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 2px solid var(--gold);
+            border-radius: 22px;
+            padding: 20px 30px;
+            display: flex; flex-direction: column;
+            align-items: center; text-align: center;
+            box-shadow: 0 0 45px rgba(243, 156, 18, 0.2), 0 16px 40px rgba(0,0,0,0.6);
+            min-width: 250px;
+            transition: var(--transition);
+        }
+        body.light-mode .node-hub {
+            box-shadow: 0 0 35px rgba(243, 156, 18, 0.16), 0 12px 28px rgba(0,0,0,0.12);
+        }
+        .hub-info h1 { font-size: 1.45rem; font-weight: 700; color: var(--text); margin-bottom: 4px; letter-spacing: -0.02em; }
+        .hub-typing { font-size: 0.92rem; color: var(--gold); font-weight: 500; min-height: 1.3em; font-family: 'JetBrains Mono', monospace; }
+
+        .node-pill {
+            background: var(--card);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 13px 18px;
+            display: flex; align-items: center; gap: 12px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+            min-width: 165px;
+            transition: var(--transition);
+        }
+        body.light-mode .node-pill {
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.1);
+        }
+
+        .node-icon {
+            color: var(--gold);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.05rem;
+            flex-shrink: 0;
+        }
+        .node-meta { display: flex; flex-direction: column; min-width: 0; }
+        .node-title { font-size: 0.9rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .node-sub { font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+
+        .node-mini {
+            background: var(--card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 6px 13px;
+            font-size: 0.76rem;
+            color: var(--text);
+            display: flex; align-items: center; gap: 6px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.45);
+            white-space: nowrap;
+            transition: var(--transition);
+        }
+        body.light-mode .node-mini {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        @media (hover: hover) {
+            .web-node:hover .node-hub {
+                transform: scale(1.03);
+                box-shadow: 0 0 55px rgba(243, 156, 18, 0.35), 0 20px 50px rgba(0,0,0,0.75);
+            }
+            .web-node:hover .node-pill { border-color: var(--gold); transform: scale(1.06); box-shadow: 0 0 28px rgba(243, 156, 18, 0.3); }
+            .web-node:hover .node-mini { border-color: var(--gold); color: var(--gold); transform: scale(1.08); }
+            .v-card:hover { border-color: var(--gold-border); transform: translateY(-3px); box-shadow: 0 14px 34px rgba(0,0,0,.35); }
+            .v-card:hover::before { opacity: 1; }
+        }
+
+        .bottom-hint {
+            position: fixed; bottom: 18px; left: 24px;
+            background: var(--card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            padding: 7px 16px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            color: var(--muted);
+            z-index: 400;
+            display: flex; align-items: center; gap: 10px;
+            white-space: nowrap;
+        }
+        .bottom-hint strong { color: var(--gold); }
+
+        /* ── Detail panel ── */
+        #detail-overlay{position:fixed;inset:0;background:rgba(5,5,8,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:600;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+        #detail-overlay.open{opacity:1;visibility:visible}
+        .v-panel{width:100%;max-width:960px;max-height:90vh;max-height:90dvh;background:var(--surface);border:1px solid var(--border);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;transform:translateY(18px);transition:transform .45s cubic-bezier(.16,1,.3,1);box-shadow:0 30px 80px rgba(0,0,0,.65)}
+        #detail-overlay.open .v-panel{transform:none}
+        .v-head{display:flex;align-items:center;gap:14px;padding:16px 18px 16px 26px;border-bottom:1px solid var(--border)}
+        .v-head h2{font-size:1.35rem;letter-spacing:-.02em;line-height:1.2}
+        .v-head small{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}
+        .v-head .ttl{min-width:0}
+        .v-tools{margin-left:auto;display:flex;align-items:center;gap:10px;flex-shrink:0}
+        .v-close{background:none;border:1px solid var(--border);color:var(--muted);width:36px;height:36px;border-radius:50%;cursor:pointer;flex-shrink:0;transition:var(--transition)}
+        .v-close:hover{background:var(--gold);border-color:var(--gold);color:#111}
+        /* List / Grid toggle */
+        .v-toggle{display:none;border:1px solid var(--border);border-radius:10px;padding:3px;background:var(--surface-2)}
+        .v-toggle.show{display:inline-flex}
+        .v-toggle button{display:flex;align-items:center;gap:6px;border:0;background:none;color:var(--muted);font:600 .76rem 'Inter',sans-serif;padding:6px 10px;border-radius:7px;cursor:pointer;transition:var(--transition)}
+        .v-toggle button.on{background:var(--gold);color:#111}
+        .v-toggle button:not(.on):hover{color:var(--text)}
+        .v-body{padding:28px 30px 34px;overflow-y:auto;-webkit-overflow-scrolling:touch;user-select:text;-webkit-user-select:text;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent}
+        .v-body::-webkit-scrollbar{width:5px}
+        .v-body::-webkit-scrollbar-track{background:transparent}
+        .v-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:999px}
+        .v-body::-webkit-scrollbar-thumb:hover{background:rgba(243,156,18,.5)}
+        body.light-mode .v-body{scrollbar-color:rgba(0,0,0,.18) transparent}
+        body.light-mode .v-body::-webkit-scrollbar-thumb{background:rgba(0,0,0,.18)}
+        .v-body.swap{animation:vin .3s cubic-bezier(.16,1,.3,1)}
+        @keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+        .v-body h4{font-size:.95rem;font-weight:700;margin:22px 0 8px}
+        .v-body h4:first-child{margin-top:0}
+        .v-lead{color:var(--muted);line-height:1.75;font-size:.95rem;max-width:64ch;margin-bottom:12px}
+        .v-tag{display:inline-block;font-size:.78rem;color:var(--muted);border:1px solid var(--border);border-radius:4px;padding:2px 8px;margin:0 6px 6px 0}
+        .btn-gold,.btn-secondary{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:8px;font-weight:600;font-size:.84rem;text-decoration:none;cursor:pointer;transition:var(--transition);font-family:inherit}
+        .btn-gold{background:var(--gold);color:#111;border:1px solid var(--gold)}
+        .btn-gold:hover{background:#e67e22}
+        .btn-secondary{background:none;border:1px solid var(--border);color:var(--text)}
+        .btn-secondary:hover{border-color:var(--gold);color:var(--gold)}
+        .web-node:focus-visible,.v-close:focus-visible,.v-row:focus-visible,.v-card:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:12px}
+
+        /* About */
+        .v-statement{font-family:'Plus Jakarta Sans',sans-serif;font-size:clamp(1.5rem,3.4vw,2.2rem);font-weight:800;letter-spacing:-.03em;line-height:1.15;max-width:20ch;margin-bottom:20px}
+        .v-facts{margin-top:24px;border-top:1px solid var(--border)}
+        .v-facts div{display:grid;grid-template-columns:140px 1fr;gap:16px;padding:12px 0;border-bottom:1px solid var(--border);font-size:.9rem}
+        .v-facts dt{color:var(--muted)}
+
+        /* Education timeline (dot beside text, no card boxes) */
+        .v-edu{position:relative;padding-left:34px;display:flex;flex-direction:column;gap:24px}
+        .v-edu::before{content:"";position:absolute;left:9px;top:10px;bottom:10px;width:2px;background:var(--gold)}
+        .v-edu-item{position:relative}
+        .v-edu-dot{position:absolute;left:-34px;top:2px;width:20px;height:20px;border-radius:50%;background:var(--gold);border:3px solid var(--surface);box-shadow:0 0 0 2px var(--gold)}
+        .v-edu-card{padding:0}
+        .v-edu-yr{display:inline-block;background:var(--gold);color:#111;font-size:.76rem;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+        .v-edu-card h3{font-size:1.08rem;color:var(--gold);margin-bottom:4px}
+        .v-edu-card p{color:var(--text);font-size:.92rem;opacity:.85}
+
+        /* Skills & Tools (centered cards matching Image 2) */
+        .v-sec-head{text-align:center;font-size:1.45rem;font-weight:700;margin:0 0 18px;color:var(--text)}
+        .v-sec-head.spaced{margin-top:30px}
+        .v-skills-flex{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+        .v-skill-card{width:138px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:16px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:var(--transition)}
+        .v-skill-card:hover{border-color:var(--gold-border);transform:translateY(-2px)}
+        .v-skill-card i{font-size:1.5rem;color:var(--gold);margin-bottom:2px}
+        .v-skill-card b{font-size:.9rem;color:var(--text)}
+        .v-skill-card span{font-size:.76rem;color:var(--gold);font-weight:600}
+        .v-skill-bar{width:100%;height:5px;background:rgba(255,255,255,.1);border-radius:999px;overflow:hidden;margin-top:4px}
+        body.light-mode .v-skill-bar{background:rgba(0,0,0,.1)}
+        .v-skill-bar i{display:block;height:100%;background:var(--gold);border-radius:999px;font-size:0;margin:0}
+        .v-tool-card{width:142px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:18px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;transition:var(--transition)}
+        .v-tool-card:hover{border-color:var(--gold-border);transform:translateY(-2px)}
+        .v-tool-card i{font-size:1.45rem;color:var(--gold)}
+        .v-tool-card b{font-size:.88rem;color:var(--text)}
+
+        /* Project list rows */
+        .v-row{display:grid;grid-template-columns:44px 1fr auto;gap:16px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--border);color:var(--text);padding:18px 8px;cursor:pointer;font:inherit;transition:background .25s}
+        .v-row:last-child{border-bottom:1px solid var(--border)}
+        .v-row:hover{background:var(--surface-2)}
+        .v-row:hover h3{color:var(--gold)}
+        .v-row .em{font-size:1.7rem;text-align:center}
+        .v-row h3{font-size:1.05rem;margin-bottom:3px;transition:color .25s}
+        .v-row p{color:var(--muted);font-size:.86rem;line-height:1.5}
+        .v-row .tg{text-align:right}
+
+        /* GRID cards (shared by every section's grid view) */
+        .v-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+        .v-grid.wide{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+        .v-card{position:relative;text-align:left;font:inherit;color:var(--text);background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px;cursor:pointer;text-decoration:none;transition:var(--transition);overflow:hidden}
+        .v-card::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--gold);opacity:0;transition:opacity .25s}
+        .v-card .em{font-size:1.9rem;line-height:1}
+        .v-card .ic{color:var(--gold);display:flex;align-items:center;justify-content:flex-start;font-size:1.35rem}
+        .v-card h3{font-size:1.02rem;line-height:1.35}
+        .v-card p{color:var(--muted);font-size:.86rem;line-height:1.55}
+        .v-card .more{margin-top:auto;color:var(--gold);font-size:.8rem;font-weight:600;padding-top:4px}
+        .v-card .yrs{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--gold)}
+        .v-card.tile{align-items:flex-start}
+
+        /* Project brief */
+        .v-sheet{display:grid;grid-template-columns:240px 1fr;gap:34px;margin-top:22px}
+        .v-sheet aside{border-right:1px solid var(--border);padding-right:26px}
+        .v-stack{list-style:none}
+        .v-stack li{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);font-size:.82rem;color:var(--muted)}
+        .v-stack i{color:var(--gold);width:18px;text-align:center;margin-top:3px}
+        .v-stack b{display:block;color:var(--text);font-size:.88rem}
+        .v-links{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+        .v-links a{justify-content:center}
+        .v-list{list-style:none;counter-reset:s}
+        .v-list li{padding:10px 0;border-top:1px solid var(--border);color:var(--muted);line-height:1.6;font-size:.92rem}
+        ol.v-list li{counter-increment:s;padding-left:34px;position:relative}
+        ol.v-list li::before{content:counter(s);position:absolute;left:0;color:var(--gold);font-weight:700}
+
+        /* Publication (matches dark/light theme) */
+        .v-paper{background:var(--surface-2);color:var(--text);padding:28px 30px;border-radius:12px;border:1px solid var(--border);border-left:4px solid var(--gold)}
+        .v-paper .kind{font-size:.82rem;color:var(--gold);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+        .v-paper h3{font-size:clamp(1.2rem,2.4vw,1.5rem);line-height:1.35;font-weight:700;margin-bottom:10px;color:var(--text)}
+        .v-paper .au{font-size:.88rem;line-height:1.6;color:var(--muted)}
+        .v-paper .au b{color:var(--gold);font-weight:600}
+        .v-paper h4{font-size:.95rem;font-weight:700;margin:20px 0 8px;color:var(--text)}
+        .v-paper p,.v-paper li{font-size:.92rem;line-height:1.7;color:var(--muted)}
+        .v-paper ul{padding-left:18px}
+        .v-bars{display:grid;gap:8px;margin:6px 0 6px;max-width:420px}
+        .v-bars div{display:grid;grid-template-columns:80px 1fr;align-items:center;gap:10px;font-size:.84rem;color:var(--text)}
+        .v-bars i{display:block;height:12px;background:rgba(255,255,255,.28);border-radius:999px}
+        body.light-mode .v-bars i{background:rgba(0,0,0,.22)}
+        .v-bars div+div i{background:var(--gold)}
+        .v-paper .btn-gold{margin-top:20px}
+
+        /* Certificate tickets (grid) */
+        .v-tickets{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+        .v-ticket{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;display:flex;flex-direction:column}
+        .v-ticket .top{padding:20px 20px 18px;flex:1}
+        .v-ticket .iss{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:.8rem;margin-bottom:16px}
+        .v-ticket h3{font-size:1.02rem;line-height:1.4;margin-bottom:8px}
+        .v-ticket p{color:var(--muted);font-size:.86rem;line-height:1.6}
+        .v-ticket .stub{border-top:2px dashed var(--border);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;font-size:.82rem;color:var(--muted)}
+
+        /* Connect list rows */
+        .v-link{display:grid;grid-template-columns:40px 1fr auto;gap:16px;align-items:center;padding:16px 4px;border-top:1px solid var(--border);color:var(--text);text-decoration:none}
+        .v-link:last-child{border-bottom:1px solid var(--border)}
+        .v-link>i{color:var(--gold);font-size:1.2rem;text-align:center}
+        .v-link h3{font-size:1rem}
+        .v-link span{color:var(--muted);font-size:.85rem;word-break:break-all}
+        .v-link .act{display:flex;gap:10px;align-items:center}
+        .v-link .btn-secondary{padding:6px 12px;font-size:.78rem}
+
+        #iframe-modal{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:900;display:none;align-items:center;justify-content:center;padding:16px}
+        #iframe-modal.open{display:flex}
+
+        /* ═══ MOBILE ═══ */
+        @media (max-width: 768px) {
+            /* drop expensive blur on phones */
+            .node-hub,.node-pill,.hud-btn,.node-mini{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--surface)}
+            #detail-overlay{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(5,5,8,.88);padding:0;align-items:flex-end}
+            .v-panel{max-width:none;max-height:92vh;max-height:92dvh;border-radius:20px 20px 0 0;border-bottom:0;transform:translateY(40px)}
+            .v-head{padding:14px 14px 14px 18px;gap:10px}
+            .v-head h2{font-size:1.1rem}
+            .v-head small{font-size:.74rem}
+            .v-toggle button span{display:none}
+            .v-toggle button{padding:7px 10px}
+            .v-body{padding:20px 16px calc(26px + env(safe-area-inset-bottom))}
+
+            .bg-photo-wrap{top:0;left:0;right:0;width:100%;height:28%;padding-top:4px}
+            .bg-photo-fade{background:linear-gradient(to top,var(--bg) 0%,transparent 25%)}
+            .top-hud{top:calc(10px + env(safe-area-inset-top));right:12px}
+            .hud-btn{width:38px;height:38px}
+            #web-viewport{cursor:default}
+
+            .node-hub{min-width:0;width:clamp(190px,60vw,240px);padding:10px 14px;border-radius:16px}
+            .hub-info h1{font-size:1.02rem;margin-bottom:2px}
+            .hub-typing{font-size:.74rem}
+            .node-pill{min-width:0;width:var(--pw);padding:8px 9px;gap:7px;border-radius:12px;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+            .node-icon{font-size:.85rem}
+            .node-title{font-size:clamp(.66rem,3.1vw,.78rem)}
+            .node-sub{display:none}
+            .bottom-hint{display:none}
+
+            .v-facts div,.v-sheet{grid-template-columns:1fr}
+            .v-facts div{gap:2px}
+            .v-sheet{gap:20px}
+            .v-sheet aside{border-right:0;padding-right:0}
+            .v-skill-card,.v-tool-card{width:calc(50% - 7px)}
+            .v-row{grid-template-columns:36px 1fr}
+            .v-row .tg{display:none}
+            .v-paper{padding:20px 18px}
+            .v-link{grid-template-columns:32px 1fr}
+            .v-link .act{grid-column:2}
+            /* grid: 2 columns for compact cards, 1 for wide */
+            .v-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+            .v-grid.wide{grid-template-columns:1fr}
+            .v-card{padding:14px;border-radius:12px}
+            .v-card h3{font-size:.92rem}
+            .v-card p{font-size:.8rem}
+            .v-tickets{grid-template-columns:1fr}
+        }
+        @media (max-width: 360px){ .v-grid{grid-template-columns:1fr} }
+        @media (prefers-reduced-motion: reduce){ #web-world{transition:none} }
+    </style>
 </head>
-
 <body>
-    <button class="home-btn" id="home-btn" title="Go to Top"><i class="fas fa-home"></i></button>
-    <button class="theme-toggle" id="theme-toggle" title="Toggle Light/Dark Mode">🌙</button>
 
-    <header>
-        <!-- <div class="card" style="position: absolute; right: 90px; top: 50%; transform: translateY(-50%);"> -->
-        <div class="card hero-card">
-            <h1 class="typing-text" id="typing-hero">Jayaram Kandukuri</h1>
-            <!-- <h2>Electronics and Communication</h2> -->
-            <div class="social-links">
-                <a href="https://github.com/Jayaramkandukuri" target="_blank" title="GitHub"><i class="fab fa-github"></i></a>
-                <a href="https://www.linkedin.com/in/jayaram-kandukuri/" target="_blank" title="Linkedin"><i class="fab fa-linkedin"></i></a>
-                <a href="javascript:void(0)" onclick="openResume()" title="View Resume"><i class="fas fa-eye"></i></a>            
-            </div>
-            <div class="contact-info">
-                <p><i class="fas fa-envelope"></i> <a href="mailto:jayaramknss@gmail.com">jayaramknss@gmail.com</a></p>
-                <p><i class="fas fa-phone-alt"></i> <a href="tel:+919493059344">9493059344</a></p>
-            </div>
-        </div>
-    </header>
-
-    <div class="section-container">
-        <section id="about" class="card fade-in">
-            <h2>About Me</h2>
-            <p>I am an Electronics and Communication Engineering student with proficiency in C, Python. I am also conversant with hardware languages like HDL and have hands-on experience with Arduino and Raspberry Pi.</p>
-            <p>I am passionate about solving real-world problems with technology and continuously strive to improve my skills. My projects and experience have allowed me to explore various technologies, and I am always eager to learn more. I believe in applying my knowledge to create meaningful solutions and contribute to innovative tech projects.</p>
-            <p>I have actively participated in committees and served as one of the student representatives, contributing to leadership and organizational efforts. This experience has further honed my communication and teamwork skills.</p>
-            <p>My goal is to work in an environment where I can continue to learn and contribute to groundbreaking projects that have a real-world impact. Through continuous learning and hands-on experience, I aim to make meaningful contributions to the tech industry and help drive forward-thinking solutions for complex challenges.</p>
-            <div class="counters-grid">
-                <div class="counter-box">
-                    <span class="counter-number" data-target="4">0+</span>
-                    <span class="counter-label">Projects</span>
-                </div>
-                <div class="counter-box">
-                    <span class="counter-number" data-target="7">0+</span>
-                    <span class="counter-label">Skills</span>
-                </div>
-                <div class="counter-box">
-                    <span class="counter-number" data-target="3">0+</span>
-                    <span class="counter-label">Certifications</span>
-                </div>
-                <div class="counter-box">
-                    <span class="counter-number" data-target="4">0+</span>
-                    <span class="counter-label">Platforms</span>
-                </div>
-            </div>
-        
-        </section>
-
-        <section id="education" class="card fade-in">
-            <h2>Education</h2>
-            <div class="timeline">
-                <div class="timeline-item">
-                    <div class="timeline-dot"></div>
-                    <div class="timeline-content">
-                        <span class="timeline-year">2021 - 2025</span>
-                        <h3>B.Tech in Electronics and Communication</h3>
-                        <p>SRM University AP, India</p>
-                    </div>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-dot"></div>
-                    <div class="timeline-content">
-                        <span class="timeline-year">2019 - 2021</span>
-                        <h3>Class 12th - Intermediate</h3>
-                        <p>Board of Intermediate Education, Andhra Pradesh</p>
-                    </div>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-dot"></div>
-                    <div class="timeline-content">
-                        <span class="timeline-year">2019</span>
-                        <h3>Class 10th - Secondary Education</h3>
-                        <p>Board of Secondary Education, Andhra Pradesh</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="skills" class="card fade-in">
-            <h2>Skills</h2>
-            <div class="skills-grid">
-                <div class="skill-box">
-                    <i class="fas fa-code skill-icon"></i>
-                    <span class="skill-name">C</span>
-                    <span class="skill-percent">65%</span>
-                    <div class="skill-mini-bar"><div class="skill-mini-fill" data-width="80"></div></div>
-                </div>
-                <div class="skill-box">
-                    <i class="fab fa-python skill-icon"></i>
-                    <span class="skill-name">Python</span>
-                    <span class="skill-percent">70%</span>
-                    <div class="skill-mini-bar"><div class="skill-mini-fill" data-width="75"></div></div>
-                </div>
-                <div class="skill-box">
-                    <i class="fab fa-html5 skill-icon"></i>
-                    <span class="skill-name">HTML</span>
-                    <span class="skill-percent">60%</span>
-                    <div class="skill-mini-bar"><div class="skill-mini-fill" data-width="85"></div></div>
-                </div>
-                <div class="skill-box">
-                    <i class="fab fa-css3-alt skill-icon"></i>
-                    <span class="skill-name">CSS</span>
-                    <span class="skill-percent">50%</span>
-                    <div class="skill-mini-bar"><div class="skill-mini-fill" data-width="80"></div></div>
-                </div>
-                <div class="skill-box">
-                    <i class="fas fa-database skill-icon"></i>
-                    <span class="skill-name">SQL</span>
-                    <span class="skill-percent">65%</span>
-                    <div class="skill-mini-bar"><div class="skill-mini-fill" data-width="70"></div></div>
-                </div>
-                <div class="skill-box">
-                    <i class="fas fa-microchip skill-icon"></i>
-                    <span class="skill-name">Verilog</span>
-                    <span class="skill-percent">50%</span>
-                    <div class="skill-mini-bar"><div class="skill-mini-fill" data-width="65"></div></div>
-                </div>
-                <div class="skill-box">
-                    <i class="fas fa-wave-square skill-icon"></i>
-                    <span class="skill-name">VHDL</span>
-                    <span class="skill-percent">50%</span>
-                    <div class="skill-mini-bar"><div class="skill-mini-fill" data-width="65"></div></div>
-                </div>
-            </div>
-
-            <h2 style="margin-top: 40px;">Tools</h2>
-            <div class="platforms-grid">
-                <div class="platform-box">
-                    <i class="fab fa-git-alt platform-icon"></i>
-                    <strong>Git</strong>
-                </div>
-                <div class="platform-box">
-                    <i class="fab fa-bitbucket platform-icon"></i>
-                    <strong>BitBucket</strong>
-                </div>
-                <div class="platform-box">
-                    <i class="fab fa-jira platform-icon"></i>
-                    <strong>Jira</strong>
-                </div>
-                <div class="platform-box">
-                    <i class="fab fa-github platform-icon"></i>
-                    <strong>GitHub</strong>
-                </div>
-                <div class="platform-box">
-                    <i class="fab fa-gitlab platform-icon"></i>
-                    <strong>GitLab</strong>
-                </div>
-            </div>
-        </section>
-
-        <section id="Certificates" class="card fade-in">
-            <h2>Certifications</h2>
-            <div class="cert-grid">
-                <div class="cert-card">
-                    <div class="cert-badge">
-                        <i class="fas fa-network-wired"></i>
-                    </div>
-                    <div class="cert-info">
-                        <div class="cert-issuer">
-                            <img src="logos/logo-udemy.svg" alt="Udemy" class="issuer-logo"/>
-                        </div>
-                        <h3>Understanding APIs and RESTful APIs Crash Course</h3>
-                        <p>Learned REST architecture, HTTP methods and API communication.</p>
-                        <div class="cert-footer">
-                            <span class="cert-tag">API Development</span>
-                            <a href="javascript:void(0)" onclick="openCert('https://drive.google.com/file/d/1LTy-5sYVYA8r9Tz5N_7BL4wXDdymU2M4/preview')" class="cert-verify-btn">
-                                <i class="fas fa-external-link-alt"></i> View Certificate
-                            </a>
-                        </div>
-                    </div>
-                </div>
-                <div class="cert-card">
-                    <div class="cert-badge">
-                        <i class="fas fa-database"></i>
-                    </div>
-                    <div class="cert-info">
-                        <div class="cert-issuer">
-                            <img src="logos/logo-udemy.svg" alt="Udemy" class="issuer-logo"/>
-                        </div>
-                        <h3>SQL Bootcamp: Learn SQL Fast, Query Like a PRO</h3>
-                        <p>Practiced SQL queries, joins, filtering, and database operations.</p>
-                        <div class="cert-footer">
-                            <span class="cert-tag">Database</span>
-                            <a href="javascript:void(0)" onclick="openCert('https://drive.google.com/file/d/1V7NAQTzJZvcB86GoqHlPzD1bV1--8r2-/preview')" class="cert-verify-btn">
-                                <i class="fas fa-external-link-alt"></i> View Certificate
-                            </a>
-                        </div>
-                    </div>
-                </div>
-                <div class="cert-card">
-                    <div class="cert-badge">
-                        <i class="fab fa-git-alt"></i>
-                    </div>
-                    <div class="cert-info">
-                        <div class="cert-issuer">
-                            <img src="logos/logo-udemy.svg" alt="Udemy" class="issuer-logo"/>
-                        </div>
-                        <h3>Introduction to Version Control with Git and GitHub</h3>
-                        <p>Learned commits, branching, merging, and repository collaboration.</p>
-                        <div class="cert-footer">
-                            <span class="cert-tag">Version Control</span>
-                            <a href="javascript:void(0)" onclick="openCert('https://drive.google.com/file/d/1K_kZsoA56V6KKXQXo7g0k39JkHAzvub8/preview')" class="cert-verify-btn">
-                                <i class="fas fa-external-link-alt"></i> View Certificate
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="projects" class="card fade-in">
-            <h2>Projects</h2>
-            <div class="project-cards-grid">
-
-                <!-- <div class="project-card-new" onclick="openProjectModal('library')">
-                    <div class="project-card-overlay"></div>
-                    <div class="project-card-banner">📚</div>
-                    <div class="project-card-body">
-                        <h3>Library Management System</h3>
-                        <p>Facilitates efficient management of library resources — adding, deleting, and updating books and user records with accurate inventory tracking.</p>
-                        <div class="project-tech-tags">
-                            <span class="tech-tag">Django</span>
-                            <span class="tech-tag">Python</span>
-                            <span class="tech-tag">SQLite</span>
-                            <span class="tech-tag">Bootstrap</span>
-                        </div>
-                        <a href="https://github.com/Jayaramkandukuri/Library-Management-System" target="_blank" class="project-card-link" onclick="event.stopPropagation()">View on GitHub →</a>
-                    </div>
-                </div> -->
-
-                <div class="project-card-new" onclick="openProjectModal('doorlock')">
-                    <div class="project-card-overlay"></div>
-                    <div class="project-card-banner">🔐</div>
-                    <div class="project-card-body">
-                        <h3>Password-Based Door Lock</h3>
-                        <p>A microcontroller-based security system that uses an 8051 microcontroller and keypad authentication to control door access. The system verifies user passwords and operates a DC motor to open or close the door while providing alerts using LEDs and a buzzer.</p>
-                        <div class="project-tech-tags">
-                            <span class="tech-tag">Proteus</span>
-                            <span class="tech-tag">Keil</span>
-                            <span class="tech-tag">Embedded C</span>
-                            <span class="tech-tag">8051 Microcontroller</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- <div class="project-card-new" onclick="openProjectModal('employee')">
-                    <div class="project-card-overlay"></div>
-                    <div class="project-card-banner">👥</div>
-                    <div class="project-card-body">
-                        <h3>Employee Management System</h3>
-                        <p>Add, delete, search and edit employee details. Employees can log work progress viewable by the owner via secure login.</p>
-                        <div class="project-tech-tags">
-                            <span class="tech-tag">Java</span>
-                            <span class="tech-tag">MySQL</span>
-                        </div>
-                        <a href="https://github.com/Jayaramkandukuri/Employee-Management-System" target="_blank" class="project-card-link" onclick="event.stopPropagation()">View on GitHub →</a>
-                    </div>
-                </div> -->
-
-                <div class="project-card-new" onclick="openProjectModal('ev')">
-                    <div class="project-card-overlay"></div>
-                    <div class="project-card-banner">⚡</div>
-                    <div class="project-card-body">
-                        <h3>EV Charge Prediction</h3>
-                        <p>ML-powered web app that predicts EV charging time, energy usage, and charging cost.</p>
-                        <div class="project-tech-tags">
-                            <span class="tech-tag">Python</span>
-                            <span class="tech-tag">Machine Learning</span>
-                            <span class="tech-tag">HTML</span>
-                            <span class="tech-tag">CSS</span>
-                            <span class="tech-tag">JavaScript</span>    
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-
-        <section id="publications" class="card fade-in">
-            <h2>Publications</h2>
-            <div class="pub-grid">
-                <article class="pub-card">
-                    <div class="pub-badge"><i class="fas fa-file-alt"></i></div>
-                    <div class="pub-info">
-                        <div class="pub-meta">
-                            <span class="pub-type">IEEE Conference Publication</span>
-                            <!-- TODO: replace with exact date / conference name from the Xplore page -->
-                            <span class="pub-date"><i class="far fa-calendar-alt"></i> 2025</span>
-                        </div>
-                        <h3>Enhancing AES Security Through Simulated Power Trace Analysis and DPA Resistance</h3>
-                        <p class="pub-authors">Chella Amala, <strong>Jayaram Kandukuri</strong>, Burra Subbarao, Trinadh Sundar Katta, Jayendra Kumar, Priyanka Singh, Banee Bandana Das, Saswat Kumar Ram, Saraju P. Mohanty</p>
-                        <p class="pub-abstract">A simulation-based framework that hardens AES-128 against Differential Power Analysis (DPA) using XOR masking and least-significant-bit (LSB) randomization, evaluated with a Python DPA attack model.</p>
-                        <ul class="pub-points">
-                            <li>Designed two Python power trace generators: a baseline and an enhanced one with masking and LSB randomization</li>
-                            <li>Implemented AES in Verilog and synthesized it in Xilinx Vivado to produce the RTL schematic and simulation waveforms</li>
-                            <li>Generated 1,000 power traces of 4,020 sample points each for standard and enhanced AES</li>
-                            <li>Built a Difference-of-Means DPA attack on the first-round S-box output, testing all 256 key guesses</li>
-                            <li>Peak power dropped from about 35 to about 25 units, with more obscured trace patterns and a lower DPA success rate</li>
-                        </ul>
-                        <div class="project-tech-tags">
-                            <span class="tech-tag">AES-128</span>
-                            <span class="tech-tag">Side-Channel Attacks</span>
-                            <span class="tech-tag">DPA</span>
-                            <span class="tech-tag">Python</span>
-                            <span class="tech-tag">Verilog</span>
-                            <span class="tech-tag">Xilinx Vivado</span>
-                        </div>
-                        <div class="pub-footer">
-                            <a href="https://ieeexplore.ieee.org/document/11400217" target="_blank" class="cert-verify-btn">
-                                <i class="fas fa-external-link-alt"></i> View on IEEE Xplore
-                            </a>
-                        </div>
-                    </div>
-                </article>
-            </div>
-        </section>
-
-
-
-        <section id="contact" class="card fade-in">
-            <h2>Get In Touch</h2>
-            <form class="contact-form" id="contact-form">
-                <input type="text" id="from_name" placeholder="Your Name" required />
-                <input type="email" id="from_email" placeholder="Your Email" required />
-                <textarea rows="5" id="message" placeholder="Your Message" required></textarea>
-                <button type="submit" id="submit-btn">
-                    <i class="fas fa-paper-plane"></i> Send Message
-                </button>
-            </form>
-            <p id="form-status" style="text-align:center; margin-top:15px; font-size:1em;"></p>
-        </section>
+    <div class="top-hud">
+        <button class="hud-btn" id="theme-btn" onclick="toggleTheme()" title="Toggle Light/Dark" aria-label="Toggle theme">🌙</button>
     </div>
 
-    <div id="bottom"></div>
-
-    <footer>
-        <div class="footer-content">
-            <p>&copy; 2024 Jayaram Kandukuri. All rights reserved.</p>
-            <p class="name">Developed by Jayaram Kandukuri</p>
+    <div id="web-viewport">
+        <canvas id="bg-canvas"></canvas>
+        <div class="bg-photo-wrap">
+            <img src="photos/Jayaram_Photo.png" alt="Jayaram Kandukuri" decoding="async" fetchpriority="high">
+            <div class="bg-photo-fade"></div>
         </div>
-    </footer>
-
-
-    <script>
-    const projectData = {
-
-        library: {
-            emoji: '📚',
-            title: 'Library Management System',
-            overview: 'A full-stack web application built with Django that enables librarians to efficiently manage books, members, and borrowing records. The system tracks inventory in real-time and provides an admin dashboard for complete control over library resources.',
-            features: [
-                'Clone the repository and install dependencies using <code>pip install -r requirements.txt</code>',
-                'Run database migrations with <code>python manage.py migrate</code>',
-                'Start the development server: <code>python manage.py runserver</code>',
-                'Log in with admin credentials to access the dashboard',
-                'Use the Books section to add, edit, or delete book records',
-                'Manage members and track borrowed/returned books from the Members panel'
-            ],
-            techStack: [
-                { name: 'Django', icon: 'fab fa-python', desc: 'Backend web framework' },
-                { name: 'Python', icon: 'fab fa-python', desc: 'Core logic & scripting' },
-                { name: 'SQLite', icon: 'fas fa-database', desc: 'Database storage' },
-                { name: 'Bootstrap', icon: 'fab fa-bootstrap', desc: 'Responsive UI styling' }
-            ],
-            github: 'https://github.com/Jayaramkandukuri/Library-Management-System',
-            liveDemo: ''  // Add live URL here if hosted, else leave empty
-        },
-
-        doorlock: {
-            emoji: '🔐',
-            title: 'Password-Based Door Lock',
-            overview: 'The Password Based Door Lock System is an embedded security solution designed to replace traditional mechanical locks with a digital authentication system. Users enter a password through a keypad, which is verified by an 8051 microcontroller. If the password is correct, the system allows the user to open or close the door using a DC motor. Incorrect password attempts trigger visual and audible alerts through LEDs and a buzzer.The system was designed and simulated using Proteus 8 Professional and programmed using Keil uVision 5.',
-            features: [
-                'Password-based door access control system',
-                '8051 microcontroller for authentication and control',
-                'Keypad input for entering passwords',
-                'DC motor mechanism to simulate door opening and closing',
-                'LED indicators for valid and invalid password status',
-                'Buzzer alert for incorrect password attempts',
-                'Password change functionality',
-                'Designed and tested using Proteus circuit simulation'
-            ],
-            techStack: [
-                { name: '8051 Microcontroller', icon: 'fas fa-microchip', desc: 'Core hardware controller' },
-                { name: 'Proteus 8', icon: 'fas fa-drafting-compass', desc: 'Circuit simulation' },
-                { name: 'Keil uVision 5', icon: 'fas fa-tools', desc: 'Embedded IDE & compiler' },
-                { name: 'Embedded C', icon: 'fas fa-code', desc: 'Firmware programming' }
-            ],
-            github: 'https://github.com/Jayaramkandukuri/password_based_door_lock_system',
-            liveDemo: ''
-        },
-
-        employee: {
-            emoji: '👥',
-            title: 'Employee Management System',
-            overview: 'A Java-based desktop application connected to a MySQL database for managing employee records. Features secure role-based login — owners get full CRUD access, while employees can log and view their own daily work progress.',
-            features: [
-                'Import the project into an IDE like IntelliJ IDEA or Eclipse',
-                'Set up MySQL and create the database using the provided SQL script in <code>/db</code> folder',
-                'Update the DB credentials in <code>DBConnection.java</code>',
-                'Run the application — the login screen will appear',
-                'Log in as <strong>Owner</strong> to add, edit, delete, or search employees',
-                'Log in as <strong>Employee</strong> to submit daily work progress entries'
-            ],
-            techStack: [
-                { name: 'Java', icon: 'fab fa-java', desc: 'Core application language' },
-                { name: 'MySQL', icon: 'fas fa-database', desc: 'Relational database' },
-                { name: 'JDBC', icon: 'fas fa-plug', desc: 'Java-database connectivity' },
-                { name: 'Swing/AWT', icon: 'fas fa-desktop', desc: 'GUI framework' }
-            ],
-            github: 'https://github.com/Jayaramkandukuri/Employee-Management-System',
-            liveDemo: ''
-        },
-
-        ev: {
-            emoji: '⚡',
-            title: 'EV Charge Prediction',
-            overview: 'A machine learning web application that predicts electric vehicle charging time, energy consumption, and charging cost based on user inputs such as EV model, charger type, battery level, and environmental conditions. The application uses trained ML models and a Python backend API to generate real-time predictions.',
-            features: [
-                'Predicts charging time, energy consumption, and cost',
-                'Uses Gradient Boosting and Random Forest ML models',
-                'Built with a Python backend',
-                'Interactive UI for selecting EV model, charger type, and battery level',
-                'Uses a real EV charging dataset with 1000+ records',
-                'Live deployed web application'
-            ],
-            techStack: [
-                { name: 'Python', icon: 'fab fa-python', desc: 'Core language' },
-                { name: 'Machine Learning', icon: 'fas fa-brain', desc: 'Scikit-learn algorithms' },
-                { name: 'HTML', icon: 'fab fa-html5', desc: 'Frontend structure' },
-                { name: 'CSS', icon: 'fab fa-css3-alt', desc: 'Frontend styling' },
-                { name: 'JavaScript', icon: 'fab fa-js', desc: 'Frontend interactivity' },
-                { name: 'REST API', icon: 'fas fa-plug', desc: 'Backend API' },
-                { name: 'Render', icon: 'fas fa-cloud', desc: 'Cloud deployment' }
-            ],
-            github: 'https://github.com/Jayaramkandukuri/EV_Charge_predictor',
-            liveDemo: 'https://ev-charge-predictor.onrender.com/'
-        }
-
-    };
-    </script>
-
-    <!-- ══════════════════════════════ -->
-    <!-- Project Detail Modal          -->
-    <!-- ══════════════════════════════ -->
-    <div id="project-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.88); z-index:99999; justify-content:center; align-items:center; padding: 20px; box-sizing: border-box;">
-        <div id="project-modal-inner" style="position:relative; width:100%; max-width:760px; max-height:90vh; background: linear-gradient(160deg, #3a3a3a, #2a2a2a); border-radius:16px; overflow:hidden; border: 1px solid #555; box-shadow: 0 25px 60px rgba(0,0,0,0.7); display:flex; flex-direction:column;">
-            
-            <!-- Modal Header -->
-            <div id="proj-modal-header" style="padding: 28px 30px 20px; border-bottom: 1px solid #444; display:flex; align-items:center; gap: 16px; flex-shrink:0;">
-                <div id="proj-modal-emoji" style="font-size:2.8em; line-height:1;"></div>
-                <div style="flex:1;">
-                    <div style="font-size:0.75em; color:#f39c12; font-weight:bold; letter-spacing:2px; text-transform:uppercase; margin-bottom:4px;">Project Details</div>
-                    <h2 id="proj-modal-title" style="margin:0; font-size:1.4em; color:#fff; font-family:'Roboto',sans-serif;"></h2>
-                </div>
-                <button onclick="closeProjectModal()" style="background:#555; border:none; color:#fff; width:36px; height:36px; border-radius:50%; cursor:pointer; font-size:1.1em; display:flex; align-items:center; justify-content:center; transition: background 0.2s; flex-shrink:0;" onmouseover="this.style.background='#f39c12';this.style.color='#222'" onmouseout="this.style.background='#555';this.style.color='#fff'">✕</button>
-            </div>
-
-            <!-- Modal Scrollable Body -->
-            <div style="overflow-y: auto; padding: 24px 30px 30px; flex:1; scrollbar-width: thin; scrollbar-color: #555 #2a2a2a;">
-
-                <!-- Overview -->
-                <div style="margin-bottom:24px;">
-                    <div class="proj-section-label"><i class="fas fa-align-left"></i> Overview</div>
-                    <p id="proj-modal-overview" style="margin:10px 0 0; color:#ccc; font-size:0.97em; line-height:1.75;"></p>
-                </div>
-
-                <!-- Key Features -->
-                <div style="margin-bottom:24px;">
-                    <div class="proj-section-label"><i class="fas fa-play-circle"></i> Key Features</div>
-                    <ol id="proj-modal-steps" style="margin:10px 0 0; padding-left: 20px; color:#ccc; font-size:0.95em; line-height:1.8; display:flex; flex-direction:column; gap:6px;"></ol>
-                </div>
-
-                <!-- Tech Stack -->
-                <div style="margin-bottom:28px;">
-                    <div class="proj-section-label"><i class="fas fa-layer-group"></i> Tech Stack</div>
-                    <div id="proj-modal-tech" style="display:flex; flex-wrap:wrap; gap:12px; margin-top:12px;"></div>
-                </div>
-
-                <!-- Action Buttons -->
-                <div style="display:flex; gap:12px; flex-wrap:wrap;">
-                    <a id="proj-modal-github" href="#" target="_blank" class="proj-action-btn proj-action-primary">
-                        <i class="fab fa-github"></i> View on GitHub
-                    </a>
-                    <a id="proj-modal-live" href="#" target="_blank" class="proj-action-btn proj-action-secondary" style="display:none;">
-                        <i class="fas fa-external-link-alt"></i> Live Demo
-                    </a>
-                </div>
-
-            </div>
+        <div id="web-world">
+            <svg id="web-lines"></svg>
         </div>
     </div>
 
-    <!-- Resume Modal -->
-    <div id="resume-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:99999; justify-content:center; align-items:center;">
-        <div style="position:relative; width:90%; height:90%; background:#222; border-radius:12px; overflow:hidden;">
-            <button onclick="closeResume()" style="position:absolute; top:10px; right:15px; background:#f39c12; border:none; color:#222; font-size:1.2em; font-weight:bold; padding:6px 14px; border-radius:8px; cursor:pointer; z-index:10;">✕ Close</button>
-            <iframe id="resume-frame" src="" width="100%" height="100%" style="border:none; background:#222; display:block;"></iframe>
+    <div id="detail-overlay" onclick="if(event.target===this) closeDetail()">
+        <div class="v-panel" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+            <div class="v-head">
+                <div class="node-icon" id="detail-icon"><i class="fas fa-user"></i></div>
+                <div class="ttl">
+                    <h2 id="detail-title">Section</h2>
+                    <small id="detail-sub"></small>
+                </div>
+                <div class="v-tools">
+                    <button class="v-close" onclick="closeDetail()" title="Close (Esc)" aria-label="Close">✕</button>
+                </div>
+            </div>
+            <div class="v-body" id="detail-body"></div>
+        </div>
+    </div>
+
+    <div id="iframe-modal" onclick="if(event.target===this) closeIframe()">
+        <div style="position:relative; width:95%; max-width:940px; height:86%; background:#141414; border-radius:16px; overflow:hidden; border:1px solid var(--border); display:flex; flex-direction:column;">
+            <div style="padding:12px 18px; background:#191b22; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <span id="iframe-title" style="font-size:0.9rem; font-weight:600; color:#fff; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Document Preview</span>
+                <div style="display:flex; gap:10px; align-items:center; flex-shrink:0;">
+                    <a id="iframe-download" href="#" target="_blank" class="btn-gold" style="padding:6px 14px; font-size:0.8rem; display:none;"><i class="fas fa-download"></i> Download</a>
+                    <button onclick="closeIframe()" aria-label="Close" style="background:rgba(255,255,255,0.08); border:1px solid var(--border); color:#fff; width:32px; height:32px; border-radius:8px; cursor:pointer;">✕</button>
+                </div>
+            </div>
+            <iframe id="modal-frame" src="" width="100%" height="100%" style="border:none; flex:1;"></iframe>
         </div>
     </div>
 
     <script>
+        /* ═══ 1. LAYOUT ═══ */
+        const isMobile = () => window.innerWidth <= 768;
+        let mobile = isMobile();
 
-        // ══════════════════════════════════════════
-        // PROJECT MODAL
-        // ══════════════════════════════════════════
-        function openProjectModal(key) {
-            const data = projectData[key];
-            if (!data) return;
-
-            document.getElementById('proj-modal-emoji').textContent = data.emoji;
-            document.getElementById('proj-modal-title').textContent = data.title;
-            document.getElementById('proj-modal-overview').innerHTML = data.overview;
-
-            // Steps
-            const stepsEl = document.getElementById('proj-modal-steps');
-            stepsEl.innerHTML = data.features.map(step => `<li style="padding-left:4px; color:#ccc;">${step}</li>`).join('');
-
-            // Tech stack chips
-            const techEl = document.getElementById('proj-modal-tech');
-            techEl.innerHTML = data.techStack.map(t => `
-                <div style="display:flex; align-items:center; gap:8px; background:rgba(243,156,18,0.1); border:1px solid rgba(243,156,18,0.4); border-radius:8px; padding:8px 14px;">
-                    <i class="${t.icon}" style="color:#f39c12; font-size:1.1em;"></i>
-                    <div>
-                        <div style="font-size:0.85em; font-weight:bold; color:#fff;">${t.name}</div>
-                        <div style="font-size:0.72em; color:#999;">${t.desc}</div>
-                    </div>
-                </div>
-            `).join('');
-
-            // GitHub link
-            const githubBtn = document.getElementById('proj-modal-github');
-            githubBtn.href = data.github;
-
-            // Live demo link
-            const liveBtn = document.getElementById('proj-modal-live');
-            if (data.liveDemo) {
-                liveBtn.href = data.liveDemo;
-                liveBtn.style.display = 'inline-flex';
-            } else {
-                liveBtn.style.display = 'none';
-            }
-
-            const modal = document.getElementById('project-modal');
-            modal.style.display = 'flex';
-            document.body.style.overflow = 'hidden';
-
-            // Animate in
-            const inner = document.getElementById('project-modal-inner');
-            inner.style.opacity = '0';
-            inner.style.transform = 'translateY(30px) scale(0.97)';
-            requestAnimationFrame(() => {
-                inner.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
-                inner.style.opacity = '1';
-                inner.style.transform = 'translateY(0) scale(1)';
-            });
+        // Mobile: portrait on top (28%), 5 rows of nodes fitted below. Always inside the screen.
+        function mobileLayout() {
+            const w = window.innerWidth, h = window.innerHeight;
+            const top = h * 0.28 - 4;
+            const bottom = h - 14;
+            const areaH = bottom - top;
+            const pitch = Math.min(areaH / 5, 96);
+            const pillW = Math.floor((w - 36) / 2);
+            const dx = pillW / 2 + 5;
+            return { w, top, areaH, pitch, pillW, dx, center: { x: w / 2, y: top + areaH / 2 } };
         }
 
-        function closeProjectModal() {
-            const modal = document.getElementById('project-modal');
-            const inner = document.getElementById('project-modal-inner');
-            inner.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
-            inner.style.opacity = '0';
-            inner.style.transform = 'translateY(20px) scale(0.97)';
-            setTimeout(() => {
-                modal.style.display = 'none';
-                document.body.style.overflow = 'auto';
-            }, 200);
+        function computeNodes() {
+            const w = window.innerWidth, h = window.innerHeight;
+
+            if (!mobile) {
+                const spreadX = Math.min(w * 0.21, 310);
+                const spreadY = Math.min(h * 0.31, 245);
+                return [
+                    { id: 'hub', type: 'hub', x: 0, y: 0, title: 'Jayaram Kandukuri' },
+                    { id: 'education', type: 'pill', x: 0, y: -spreadY, icon: 'fas fa-graduation-cap', title: 'Education', sub: 'SRM AP (2021–2025)' },
+                    { id: 'projects', type: 'pill', x: -spreadX, y: -spreadY * 0.48, icon: 'fas fa-folder-open', title: 'Projects', sub: '2 Core Builds' },
+                    { id: 'publications', type: 'pill', x: -spreadX * 0.92, y: spreadY * 0.52, icon: 'fas fa-file-alt', title: 'Publications', sub: 'IEEE Paper (2025)' },
+                    { id: 'skills', type: 'pill', x: spreadX, y: -spreadY * 0.48, icon: 'fas fa-code', title: 'Skills & Tools', sub: 'C, Python, Verilog, SQL' },
+                    { id: 'certs', type: 'pill', x: spreadX * 0.92, y: spreadY * 0.52, icon: 'fas fa-award', title: 'Certifications', sub: '3 Udemy Certificates' },
+                    { id: 'resume', type: 'pill', x: -spreadX * 0.48, y: spreadY * 0.98, icon: 'fas fa-file-download', title: 'Download Resume', sub: 'View & Save PDF' },
+                    { id: 'connect', type: 'pill', x: spreadX * 0.52, y: spreadY * 0.98, icon: 'fas fa-link', title: 'Connect', sub: 'GitHub • LinkedIn • Mail' },
+                    { id: 'proj-doorlock', type: 'mini', x: -spreadX - 155, y: -spreadY * 0.92, emoji: '🔐', title: 'Door Lock' },
+                    { id: 'proj-ev', type: 'mini', x: -spreadX - 175, y: -spreadY * 0.64, emoji: '⚡', title: 'EV Charge ML' }
+                    // { id: 'proj-library', type: 'mini', x: -spreadX - 170, y: -spreadY * 0.36, emoji: '📚', title: 'Library Django' },
+                    // { id: 'proj-employee', type: 'mini', x: -spreadX - 150, y: -spreadY * 0.08, emoji: '👥', title: 'Employee Java' }
+                ];
+            }
+
+            const L = mobileLayout();
+            const row = r => (r - 2) * L.pitch; // rows -2..+2 around center
+            return [
+                { id: 'hub', type: 'hub', x: 0, y: row(0), title: 'Jayaram Kandukuri' },
+                { id: 'education', type: 'pill', x: -L.dx, y: row(1), icon: 'fas fa-graduation-cap', title: 'Education' },
+                { id: 'skills', type: 'pill', x: L.dx, y: row(1), icon: 'fas fa-code', title: 'Skills & Tools' },
+                { id: 'projects', type: 'pill', x: -L.dx, y: row(2), icon: 'fas fa-folder-open', title: 'Projects' },
+                { id: 'publications', type: 'pill', x: L.dx, y: row(2), icon: 'fas fa-file-alt', title: 'Publications' },
+                { id: 'certs', type: 'pill', x: -L.dx, y: row(3), icon: 'fas fa-award', title: 'Certifications' },
+                { id: 'connect', type: 'pill', x: L.dx, y: row(3), icon: 'fas fa-link', title: 'Connect' },
+                { id: 'resume', type: 'pill', x: 0, y: row(4), icon: 'fas fa-file-download', title: 'Download Resume' }
+            ];
         }
 
-        // Close project modal on backdrop click
-        document.getElementById('project-modal').addEventListener('click', function(e) {
-            if (e.target === this) closeProjectModal();
-        });
+        function getWebCenter() {
+            if (mobile) return mobileLayout().center;
+            return { x: window.innerWidth * 0.39, y: window.innerHeight * 0.5 };
+        }
 
-        // Close on Escape key
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') {
-                closeProjectModal();
-                closeResume();
-            }
-        });
+        function applyMobileVars() {
+            if (mobile) document.documentElement.style.setProperty('--pw', mobileLayout().pillW + 'px');
+        }
 
-        // ══════════════════════════════════════════
-        // SECTION PROGRESS INDICATOR
-        // ══════════════════════════════════════════
-        const sectionLabels = [
-            { id: 'about', label: 'About' },
-            { id: 'education', label: 'Education' },
-            { id: 'skills', label: 'Skills' },
-            { id: 'Certificates', label: 'Certifications' },
-            { id: 'projects', label: 'Projects' },
-            { id: 'publications', label: 'Publications' },
-            { id: 'contact', label: 'Contact' }
+        let nodes = computeNodes();
+        const byId = {};
+        let webCenter = getWebCenter();
+        applyMobileVars();
+
+        const edges = [
+            ['hub', 'education'], ['hub', 'skills'], ['hub', 'certs'],
+            ['hub', 'projects'], ['hub', 'publications'], ['hub', 'resume'], ['hub', 'connect'],
+            ...(mobile ? [] : [
+                ['skills', 'certs', true], ['skills', 'projects', true], ['skills', 'publications', true],
+                ['education', 'publications', true],
+                ['projects', 'proj-doorlock', true], ['projects', 'proj-ev', true]
+                // ['projects', 'proj-library', true], ['projects', 'proj-employee', true]
+            ])
         ];
 
-        // ── Build fade overlay ──
-        const curtain = document.createElement('div');
-        curtain.id = 'dot-curtain';
-        document.body.appendChild(curtain);
+        /* ═══ 2. BUILD DOM ═══ */
+        const worldEl = document.getElementById('web-world');
+        const svgEl = document.getElementById('web-lines');
+        const nodeElements = {};
+        const edgeElements = [];
 
-        let isFading = false;
+        nodes.forEach((node, idx) => {
+            node.baseX = node.x; node.baseY = node.y; node.phase = idx * 1.1;
+            node.curX = webCenter.x + node.baseX; node.curY = webCenter.y + node.baseY;
+            byId[node.id] = node;
 
-        function dotNavigateTo(id) {
-            const target = document.getElementById(id);
-            if (!target || isFading) return;
-            isFading = true;
+            const el = document.createElement('div');
+            el.className = 'web-node';
+            el.dataset.id = node.id;
 
-            const targetTop = target.offsetTop;
-            const isLight = document.body.classList.contains('light-mode');
+            if (node.type === 'hub') {
+                el.innerHTML = `<div class="node-hub"><div class="hub-info"><h1>${node.title}</h1><div class="hub-typing" id="hub-typing">Backend Developer</div></div></div>`;
+            } else if (node.type === 'pill') {
+                el.innerHTML = `<div class="node-pill"><div class="node-icon"><i class="${node.icon}"></i></div><div class="node-meta"><span class="node-title">${node.title}</span>${node.sub ? `<span class="node-sub">${node.sub}</span>` : ''}</div></div>`;
+            } else {
+                el.innerHTML = `<div class="node-mini"><span>${node.emoji}</span><span>${node.title}</span></div>`;
+            }
 
-            curtain.style.background = isLight ? '#f0f0f0' : '#1a1a1a';
-            curtain.style.transition = 'none';
-            curtain.style.opacity = '0';
-            curtain.style.display = 'block';
-            curtain.getBoundingClientRect(); // force reflow
-            curtain.style.transition = 'opacity 0.4s ease';
-            curtain.style.opacity = '1';
+            el.addEventListener('mouseenter', () => highlightConnections(node.id, true));
+            el.addEventListener('mouseleave', () => highlightConnections(node.id, false));
+            el.addEventListener('click', () => { if (wasDragged) return; focusAndOpenNode(node); });
+            el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-label', node.title || node.id);
+            el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); focusAndOpenNode(node); } });
+            worldEl.appendChild(el);
+            nodeElements[node.id] = el;
+            // initial position (before first frame)
+            el.style.transform = `translate3d(${node.curX}px,${node.curY}px,0) translate(-50%,-50%)`;
+        });
 
-            setTimeout(() => {
-                // Temporarily remove scroll-behavior from html element
-                const htmlEl = document.documentElement;
-                const prev = htmlEl.style.scrollBehavior;
-                htmlEl.style.scrollBehavior = 'auto';
-                htmlEl.style.scrollSnapType = 'none';
+        edges.forEach(([fromId, toId, isSecondary]) => {
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.classList.add('web-edge');
+            if (isSecondary) path.classList.add('secondary');
+            svgEl.insertBefore(path, svgEl.firstChild);
 
-                // Jump — use pageYOffset workaround that doesn't trigger paint
-                htmlEl.scrollTop = targetTop;
+            let pulse = null;
+            if (!isSecondary) {
+                pulse = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                pulse.setAttribute('r', mobile ? '2.5' : '3');
+                pulse.classList.add('edge-pulse');
+                svgEl.appendChild(pulse);
+            }
+            edgeElements.push({ from: byId[fromId], to: byId[toId], fromId, toId, path, pulse, progress: Math.random(), speed: 0.003 + Math.random() * 0.003 });
+        });
 
-                // Restore after one frame
-                requestAnimationFrame(() => {
-                    htmlEl.style.scrollBehavior = prev;
-
-                    // Fade out
-                    curtain.style.opacity = '0';
-                    setTimeout(() => {
-                        curtain.style.display = 'none';
-                        isFading = false;
-                    }, 420);
-                });
-
-            }, 420);
-
-            document.querySelectorAll('.indicator-dot').forEach(d =>
-                d.classList.toggle('active', d.getAttribute('data-target') === id)
-            );
+        function highlightConnections(nodeId, active) {
+            edgeElements.forEach(e => {
+                if (e.fromId === nodeId || e.toId === nodeId) e.path.classList.toggle('highlighted', active);
+            });
         }
 
-        const indicatorContainer = document.createElement('div');
-        indicatorContainer.classList.add('section-indicator');
-        sectionLabels.forEach(({ id, label }) => {
-            const dot = document.createElement('div');
-            dot.classList.add('indicator-dot');
-            dot.setAttribute('data-label', label);
-            dot.setAttribute('data-target', id);
-            dot.addEventListener('click', () => dotNavigateTo(id));
-            indicatorContainer.appendChild(dot);
+        /* ═══ 3. CAMERA (desktop only; phones keep the grid fixed so nothing can drift off-screen) ═══ */
+        let camX = 0, camY = 0, camScale = 1;
+        let isDragging = false, wasDragged = false;
+        let startX = 0, startY = 0;
+        const viewport = document.getElementById('web-viewport');
+
+        function applyCamera() { worldEl.style.transform = `translate(${camX}px, ${camY}px) scale(${camScale})`; }
+
+        viewport.addEventListener('mousedown', e => {
+            if (mobile) return;
+            isDragging = true; wasDragged = false;
+            startX = e.clientX - camX; startY = e.clientY - camY;
+            worldEl.classList.add('dragging');
         });
-        document.body.appendChild(indicatorContainer);
+        window.addEventListener('mousemove', e => {
+            if (!isDragging) return;
+            const nx = e.clientX - startX, ny = e.clientY - startY;
+            if (Math.hypot(nx - camX, ny - camY) > 4) wasDragged = true;
+            camX = nx; camY = ny; applyCamera();
+        });
+        window.addEventListener('mouseup', () => {
+            if (!isDragging) return;
+            isDragging = false; worldEl.classList.remove('dragging');
+            setTimeout(() => { wasDragged = false; }, 50);
+        });
 
-        // ── Typing animation ──
-        const words = ['Jayaram Kandukuri', 'Backend Developer'];
-        let wordIndex = 0, charIndex = 0, deleting = false;
-        const typingEl = document.getElementById('typing-hero');
+        function focusAndOpenNode(node) {
+            if (node.id === 'resume') {
+                openIframe(
+                    'https://drive.google.com/file/d/1Tqnmmprvp5_6ofZQcnoNn86s52Q1qsel/preview',
+                    'Resume — Jayaram Kandukuri',
+                    'https://drive.google.com/uc?export=download&id=1Tqnmmprvp5_6ofZQcnoNn86s52Q1qsel'
+                );
+                return;
+            }
+            let delay = 0;
+            if (!mobile) {
+                const s = node.id === 'hub' ? 1.05 : 1.18;
+                camScale = s;
+                camX = (window.innerWidth / 2) - (node.curX * s);
+                camY = (window.innerHeight / 2) - (node.curY * s);
+                applyCamera();
+                delay = 280;
+            }
+            setTimeout(() => {
+                if (node.id === 'hub') openSection('about');
+                else if (node.id.startsWith('proj-')) openProjectBrief(node.id.replace('proj-', ''));
+                else openSection(node.id);
+            }, delay);
+        }
 
-        function type() {
-            const word = words[wordIndex];
-            if (!deleting) {
-                typingEl.textContent = word.substring(0, charIndex + 1);
-                charIndex++;
-                if (charIndex === word.length) {
-                    deleting = true;
-                    setTimeout(type, 2500);
-                    return;
+        /* ═══ 4. BACKGROUND CONSTELLATION ═══ */
+        const bgCanvas = document.getElementById('bg-canvas');
+        const ctx = bgCanvas.getContext('2d');
+        const particles = [];
+        const mouse = { x: -1000, y: -1000 };
+        const LINK = mobile ? 100 : 140, LINK2 = LINK * LINK;
+        const MOUSE2 = 170 * 170;
+
+        function resizeBg() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+        }
+        resizeBg();
+
+        const particleCount = mobile ? 26 : 70;
+        for (let i = 0; i < particleCount; i++) {
+            particles.push({ x: Math.random() * bgCanvas.width, y: Math.random() * bgCanvas.height, vx: (Math.random() - .5) * .45, vy: (Math.random() - .5) * .45 });
+        }
+        if (!mobile) window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+
+        function drawBgWeb() {
+            const W = bgCanvas.width, H = bgCanvas.height;
+            ctx.clearRect(0, 0, W, H);
+            const light = document.body.classList.contains('light-mode');
+            const dot = light ? 'rgba(0,0,0,0.22)' : 'rgba(255,255,255,0.24)';
+            const lineBase = light ? '0,0,0' : '255,255,255';
+
+            ctx.fillStyle = dot;
+            ctx.lineWidth = 1;
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                p.x += p.vx; p.y += p.vy;
+                if (p.x < 0 || p.x > W) p.vx *= -1;
+                if (p.y < 0 || p.y > H) p.vy *= -1;
+                ctx.fillRect(p.x - 1.2, p.y - 1.2, 2.4, 2.4);
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    const q = particles[j];
+                    const dx = p.x - q.x, dy = p.y - q.y;
+                    const d2 = dx * dx + dy * dy;
+                    if (d2 < LINK2) {
+                        ctx.strokeStyle = `rgba(${lineBase},${0.1 * (1 - d2 / LINK2)})`;
+                        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+                    }
                 }
-            } else {
-                typingEl.textContent = word.substring(0, charIndex - 1);
-                charIndex--;
-                if (charIndex === 0) {
-                    deleting = false;
-                    wordIndex = (wordIndex + 1) % words.length;
+                if (!mobile) {
+                    const mx = p.x - mouse.x, my = p.y - mouse.y, m2 = mx * mx + my * my;
+                    if (m2 < MOUSE2) {
+                        ctx.strokeStyle = `rgba(243,156,18,${0.42 * (1 - Math.sqrt(m2) / 170)})`;
+                        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+                    }
                 }
             }
-            setTimeout(type, deleting ? 80 : 130);
-        }
-        type();
-
-        // ── Scroll fade-in ──
-        const faders = document.querySelectorAll('.fade-in');
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) entry.target.classList.add('visible');
-            });
-        }, { threshold: 0.15 });
-        faders.forEach(el => observer.observe(el));
-
-        // ── Active indicator highlight on scroll ──
-        const sectionEls = document.querySelectorAll('section[id]');
-        window.addEventListener('scroll', () => {
-            const mid = window.innerHeight * 0.4;
-            let current = '';
-            sectionEls.forEach(section => {
-                if (section.getBoundingClientRect().top <= mid) {
-                    current = section.getAttribute('id');
-                }
-            });
-            document.querySelectorAll('.indicator-dot').forEach(dot => {
-                dot.classList.toggle('active', dot.getAttribute('data-target') === current);
-            });
-        }, { passive: true });
-
-        // ── Skill progress bars ──
-        const skillObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.querySelectorAll('.skill-mini-fill').forEach(bar => {
-                        bar.style.width = bar.dataset.width + '%';
-                    });
-                }
-            });
-        }, { threshold: 0.3 });
-        const skillsSection = document.getElementById('skills');
-        if (skillsSection) skillObserver.observe(skillsSection);
-
-        // ── Animated Counters ──
-        function animateCounter(el, target, duration) {
-            let start = 0;
-            const step = Math.ceil(target / (duration / 30));
-            const timer = setInterval(() => {
-                start += step;
-                if (start >= target) { start = target; clearInterval(timer); }
-                el.textContent = start + '+';
-            }, 30);
         }
 
-        const counterObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.querySelectorAll('.counter-number').forEach(el => {
-                        animateCounter(el, parseInt(el.dataset.target), 1000);
-                    });
-                    counterObserver.unobserve(entry.target);
+        /* ═══ 5. SINGLE ANIMATION LOOP (pauses when hidden / panel open) ═══ */
+        const overlayEl = document.getElementById('detail-overlay');
+        const iframeModalEl = document.getElementById('iframe-modal');
+        let time = 0, tick = 0, rafId = null;
+
+        function frame() {
+            rafId = null;
+            if (document.hidden || overlayEl.classList.contains('open') || iframeModalEl.classList.contains('open')) return;
+            time += 0.015; tick++;
+            const amp = mobile ? 1.5 : 5, hubAmp = mobile ? 1 : 2;
+            const cx = webCenter.x, cy = webCenter.y;
+
+            for (let i = 0; i < nodes.length; i++) {
+                const n = nodes[i];
+                const a = n.type === 'hub' ? hubAmp : amp;
+                n.curX = cx + n.baseX + Math.sin(time + n.phase) * a;
+                n.curY = cy + n.baseY + Math.cos(time * 0.8 + n.phase) * a;
+                nodeElements[n.id].style.transform = `translate3d(${n.curX.toFixed(1)}px,${n.curY.toFixed(1)}px,0) translate(-50%,-50%)`;
+            }
+
+            for (let i = 0; i < edgeElements.length; i++) {
+                const e = edgeElements[i];
+                const x1 = e.from.curX, y1 = e.from.curY, x2 = e.to.curX, y2 = e.to.curY;
+                const qx = (x1 + x2) / 2 - (y2 - y1) * 0.08;
+                const qy = (y1 + y2) / 2 + (x2 - x1) * 0.08;
+                e.path.setAttribute('d', `M${x1.toFixed(1)} ${y1.toFixed(1)}Q${qx.toFixed(1)} ${qy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`);
+                if (e.pulse) {
+                    e.progress = (e.progress + e.speed) % 1;
+                    const t = e.progress, u = 1 - t;
+                    e.pulse.setAttribute('cx', (u * u * x1 + 2 * u * t * qx + t * t * x2).toFixed(1));
+                    e.pulse.setAttribute('cy', (u * u * y1 + 2 * u * t * qy + t * t * y2).toFixed(1));
                 }
-            });
-        }, { threshold: 0.4 });
+            }
 
-        const countersGrid = document.querySelector('.counters-grid');
-        if (countersGrid) counterObserver.observe(countersGrid);
+            if (!mobile || tick % 2 === 0) drawBgWeb();
+            rafId = requestAnimationFrame(frame);
+        }
+        function kick() { if (!rafId) rafId = requestAnimationFrame(frame); }
+        document.addEventListener('visibilitychange', kick);
+        kick();
 
-        // ── Home Button ──
-        document.getElementById('home-btn').addEventListener('click', () => {
-            if (isFading) return;
-            isFading = true;
-
-            const isLight = document.body.classList.contains('light-mode');
-            curtain.style.background = isLight ? '#f0f0f0' : '#1a1a1a';
-            curtain.style.transition = 'none';
-            curtain.style.opacity = '0';
-            curtain.style.display = 'block';
-            curtain.getBoundingClientRect();
-            curtain.style.transition = 'opacity 0.4s ease';
-            curtain.style.opacity = '1';
-
-            setTimeout(() => {
-                document.documentElement.scrollTop = 0;
-                document.body.scrollTop = 0;
-                curtain.style.opacity = '0';
-                setTimeout(() => {
-                    curtain.style.display = 'none';
-                    isFading = false;
-                }, 420);
-            }, 420);
+        /* Resize: relayout in place; reload only if we cross the phone/desktop breakpoint */
+        let rsT;
+        window.addEventListener('resize', () => {
+            clearTimeout(rsT);
+            rsT = setTimeout(() => {
+                if (isMobile() !== mobile) { location.reload(); return; }
+                resizeBg();
+                webCenter = getWebCenter();
+                applyMobileVars();
+                computeNodes().forEach(f => { const n = byId[f.id]; if (n) { n.baseX = f.x; n.baseY = f.y; } });
+                kick();
+            }, 120);
         });
 
-        // ── Dark / Light mode toggle ──
-        const toggleBtn = document.getElementById('theme-toggle');
-        toggleBtn.addEventListener('click', () => {
+        /* ═══ 6. CONTENT ═══ */
+        const projectData = {
+            doorlock: {
+                emoji: '🔐', category: 'Embedded Hardware', title: 'Password-Based Door Lock',
+                overview: 'The Password Based Door Lock System is an embedded security solution designed to replace traditional mechanical locks with a digital authentication system. Users enter a password through a keypad, which is verified by an 8051 microcontroller. If the password is correct, the system allows the user to open or close the door using a DC motor. Incorrect password attempts trigger visual and audible alerts through LEDs and a buzzer. The system was designed and simulated using Proteus 8 Professional and programmed using Keil uVision 5.',
+                features: [
+                    'Password-based door access control system',
+                    '8051 microcontroller for authentication and control',
+                    'Keypad input for entering passwords',
+                    'DC motor mechanism to simulate door opening and closing',
+                    'LED indicators for valid and invalid password status',
+                    'Buzzer alert for incorrect password attempts',
+                    'Password change functionality',
+                    'Designed and tested using Proteus circuit simulation'
+                ],
+                techStack: [
+                    { name: '8051 Microcontroller', icon: 'fas fa-microchip', desc: 'Core hardware controller' },
+                    { name: 'Proteus 8', icon: 'fas fa-drafting-compass', desc: 'Circuit simulation' },
+                    { name: 'Keil uVision 5', icon: 'fas fa-tools', desc: 'Embedded IDE & compiler' },
+                    { name: 'Embedded C', icon: 'fas fa-code', desc: 'Firmware programming' }
+                ],
+                github: 'https://github.com/Jayaramkandukuri/password_based_door_lock_system', liveDemo: ''
+            },
+            ev: {
+                emoji: '⚡', category: 'Machine Learning & Web', title: 'EV Charge Prediction',
+                overview: 'A machine learning web application that predicts electric vehicle charging time, energy consumption, and charging cost based on user inputs such as EV model, charger type, battery level, and environmental conditions. The application uses trained ML models and a Python backend API to generate real-time predictions.',
+                features: [
+                    'Predicts charging time, energy consumption, and cost',
+                    'Uses Gradient Boosting and Random Forest ML models',
+                    'Built with a Python backend',
+                    'Interactive UI for selecting EV model, charger type, and battery level',
+                    'Uses a real EV charging dataset with 1000+ records',
+                    'Live deployed web application'
+                ],
+                techStack: [
+                    { name: 'Python', icon: 'fab fa-python', desc: 'Core language' },
+                    { name: 'Machine Learning', icon: 'fas fa-brain', desc: 'Scikit-learn algorithms' },
+                    { name: 'HTML / CSS / JS', icon: 'fab fa-html5', desc: 'Frontend interface' },
+                    { name: 'REST API', icon: 'fas fa-plug', desc: 'Backend API' },
+                    { name: 'Render', icon: 'fas fa-cloud', desc: 'Cloud deployment' }
+                ],
+                github: 'https://github.com/Jayaramkandukuri/EV_Charge_predictor', liveDemo: 'https://ev-charge-predictor.onrender.com/'
+            },
+            library: {
+                emoji: '📚', category: 'Full-Stack Web', howto: true, title: 'Library Management System',
+                overview: 'A full-stack web application built with Django that enables librarians to efficiently manage books, members, and borrowing records. The system tracks inventory in real-time and provides an admin dashboard for complete control over library resources.',
+                features: [
+                    'Clone the repository and install dependencies using pip install -r requirements.txt',
+                    'Run database migrations with python manage.py migrate',
+                    'Start the development server: python manage.py runserver',
+                    'Log in with admin credentials to access the dashboard',
+                    'Use the Books section to add, edit, or delete book records',
+                    'Manage members and track borrowed/returned books from the Members panel'
+                ],
+                techStack: [
+                    { name: 'Django', icon: 'fab fa-python', desc: 'Backend web framework' },
+                    { name: 'Python', icon: 'fab fa-python', desc: 'Core logic & scripting' },
+                    { name: 'SQLite', icon: 'fas fa-database', desc: 'Database storage' },
+                    { name: 'Bootstrap', icon: 'fab fa-bootstrap', desc: 'Responsive UI styling' }
+                ],
+                github: 'https://github.com/Jayaramkandukuri/Library-Management-System', liveDemo: ''
+            },
+            employee: {
+                emoji: '👥', category: 'Desktop Enterprise', howto: true, title: 'Employee Management System',
+                overview: 'A Java-based desktop application connected to a MySQL database for managing employee records. Features secure role-based login — owners get full CRUD access, while employees can log and view their own daily work progress.',
+                features: [
+                    'Import the project into an IDE like IntelliJ IDEA or Eclipse',
+                    'Set up MySQL and create the database using the provided SQL script in /db folder',
+                    'Update the DB credentials in DBConnection.java',
+                    'Run the application — the login screen will appear',
+                    'Log in as Owner to add, edit, delete, or search employees',
+                    'Log in as Employee to submit daily work progress entries'
+                ],
+                techStack: [
+                    { name: 'Java', icon: 'fab fa-java', desc: 'Core application language' },
+                    { name: 'MySQL', icon: 'fas fa-database', desc: 'Relational database' },
+                    { name: 'JDBC', icon: 'fas fa-plug', desc: 'Java-database connectivity' },
+                    { name: 'Swing/AWT', icon: 'fas fa-desktop', desc: 'GUI framework' }
+                ],
+                github: 'https://github.com/Jayaramkandukuri/Employee-Management-System', liveDemo: ''
+            }
+        };
+
+        const brief = {
+            doorlock: ['8051 microcontroller and keypad authentication with a DC motor lock and buzzer alerts.', ['Embedded', 'Proteus', 'Keil']],
+            ev: ['ML web app that predicts EV charging time, energy use and cost.', ['Python', 'Scikit-learn', 'Live demo']]
+            // library: ['Django app for managing books, members and borrowing, with real-time inventory.', ['Django', 'SQLite']],
+            // employee: ['Java desktop app on MySQL with separate Owner and Employee logins.', ['Java', 'MySQL', 'JDBC']]
+        };
+        const tags = a => a.map(t => `<span class="v-tag">${t}</span>`).join('');
+
+        const certs = [
+            ['fas fa-network-wired', 'Understanding APIs and RESTful APIs Crash Course', 'Learned REST architecture, HTTP methods and API communication.', 'API development', '1LTy-5sYVYA8r9Tz5N_7BL4wXDdymU2M4', 'RESTful APIs Certificate'],
+            ['fas fa-database', 'SQL Bootcamp: Learn SQL Fast, Query Like a PRO', 'Practiced SQL queries, joins, filtering, and database operations.', 'Databases', '1V7NAQTzJZvcB86GoqHlPzD1bV1--8r2-', 'SQL Bootcamp Certificate'],
+            ['fab fa-git-alt', 'Introduction to Version Control with Git and GitHub', 'Learned commits, branching, merging, and repository collaboration.', 'Version control', '1K_kZsoA56V6KKXQXo7g0k39JkHAzvub8', 'Git & GitHub Certificate']
+        ];
+        const certView = c => `openIframe('https://drive.google.com/file/d/${c[4]}/preview','${c[5]}')`;
+
+        const eduData = [
+            ['2021 - 2025', 'B.Tech in Electronics and Communication', 'SRM University AP, India'],
+            ['2019 - 2021', 'Class 12th - Intermediate', 'Board of Intermediate Education, Andhra Pradesh'],
+            ['2019', 'Class 10th - Secondary Education', 'Board of Secondary Education, Andhra Pradesh']
+        ];
+
+        const skillsList = [
+            ['fas fa-code', 'C', 65],
+            ['fab fa-python', 'Python', 70],
+            ['fab fa-html5', 'HTML', 60],
+            ['fab fa-css3-alt', 'CSS', 50],
+            ['fas fa-database', 'SQL', 65],
+            ['fas fa-microchip', 'Verilog', 50],
+            ['fas fa-wave-square', 'VHDL', 50]
+        ];
+        const toolsList = [
+            ['fab fa-git-alt', 'Git'],
+            ['fab fa-bitbucket', 'BitBucket'],
+            ['fab fa-jira', 'Jira'],
+            ['fab fa-github', 'GitHub'],
+            ['fab fa-gitlab', 'GitLab']
+        ];
+
+        const contacts = [
+            { ic: 'fas fa-envelope', h: 'Email', sub: 'jayaramknss@gmail.com', copy: 'jayaramknss@gmail.com', act: ['Write', 'mailto:jayaramknss@gmail.com'] },
+            { ic: 'fab fa-github', h: 'GitHub', sub: '@Jayaramkandukuri', href: 'https://github.com/Jayaramkandukuri' },
+            { ic: 'fab fa-linkedin-in', h: 'LinkedIn', sub: 'in/jayaram-kandukuri', href: 'https://www.linkedin.com/in/jayaram-kandukuri/' },
+            { ic: 'fas fa-phone-alt', h: 'Phone', sub: '+91 9493059344', copy: '+919493059344', act: ['Call', 'tel:+919493059344'] }
+        ];
+
+        const sectionContent = {
+            about: {
+                icon: 'fas fa-user', title: 'About me', sub: 'SRM University AP, B.Tech ECE', toggle: false,
+                html: () => `
+                    <p class="v-statement">I started with circuits and ended up building backends.</p>
+                    <p class="v-lead">I'm an Electronics and Communication Engineering graduate from SRM University AP with an interest in building practical solutions through technology. My journey began with electronics and embedded systems and gradually expanded into software development, particularly backend engineering.</p>
+                    <p class="v-lead">I work with C and Python, have experience with Django and REST API development, and am familiar with hardware description languages such as Verilog and VHDL. I've also gained hands-on experience with Arduino, 8051, Raspberry Pi, and tools like Xilinx Vivado.</p>
+                    <p class="v-lead">I'm passionate about solving real-world problems through technology, exploring new tools, and continuously improving my skills. I enjoy taking on challenging projects, learning through hands-on experience, and building reliable software solutions that make a meaningful impact.</p>`
+            },
+            education: {
+                icon: 'fas fa-graduation-cap', title: 'Education', sub: 'Academic journey', toggle: false,
+                html: () => `<div class="v-edu">` + eduData.map(e => `<div class="v-edu-item"><div class="v-edu-dot"></div><div class="v-edu-card"><span class="v-edu-yr">${e[0]}</span><h3>${e[1]}</h3><p>${e[2]}</p></div></div>`).join('') + `</div>`
+            },
+            skills: {
+                icon: 'fas fa-code', title: 'Skills & Tools', sub: 'Technical proficiency', toggle: false,
+                html: () => `
+                    <h3 class="v-sec-head">Skills</h3>
+                    <div class="v-skills-flex">` + skillsList.map(([ic, name, pct]) => `
+                        <div class="v-skill-card"><i class="${ic}"></i><b>${name}</b><span>${pct}%</span><div class="v-skill-bar"><i style="width:${pct}%"></i></div></div>
+                    `).join('') + `</div>
+                    <h3 class="v-sec-head spaced">Tools</h3>
+                    <div class="v-skills-flex">` + toolsList.map(([ic, name]) => `
+                        <div class="v-tool-card"><i class="${ic}"></i><b>${name}</b></div>
+                    `).join('') + `</div>`
+            },
+            projects: {
+                icon: 'fas fa-folder-open', title: 'Projects', sub: 'Open one for the full brief', toggle: true,
+                html: v => v === 'grid'
+                    ? `<div class="v-grid wide">` + Object.keys(brief).map(k => `<button class="v-card" onclick="openProjectBrief('${k}')"><span class="em">${projectData[k].emoji}</span><h3>${projectData[k].title}</h3><p>${brief[k][0]}</p><div>${tags(brief[k][1])}</div><span class="more">View brief <i class="fas fa-arrow-right"></i></span></button>`).join('') + `</div>`
+                    : Object.keys(brief).map(k => `<button class="v-row" onclick="openProjectBrief('${k}')"><span class="em">${projectData[k].emoji}</span><div><h3>${projectData[k].title}</h3><p>${brief[k][0]}</p></div><div class="tg">${tags(brief[k][1])}</div></button>`).join('')
+            },
+            publications: {
+                icon: 'fas fa-file-alt', title: 'Publications', sub: 'IEEE conference paper, 2025', toggle: false,
+                html: () => `<article class="v-paper">
+                    <p class="kind">IEEE conference publication, 2025</p>
+                    <h3>Enhancing AES Security Through Simulated Power Trace Analysis and DPA Resistance</h3>
+                    <p class="au">Chella Amala, <b>Jayaram Kandukuri</b>, Burra Subbarao, Trinadh Sundar Katta, Jayendra Kumar, Priyanka Singh, Banee Bandana Das, Saswat Kumar Ram, Saraju P. Mohanty</p>
+                    <h4>Abstract</h4>
+                    <p>A simulation-based framework that hardens AES-128 against Differential Power Analysis (DPA) using XOR masking and least-significant-bit (LSB) randomization, evaluated with a Python DPA attack model.</p>
+                    <h4>Result</h4>
+                    <div class="v-bars"><div><span>Baseline</span><i style="width:100%"></i></div><div><span>Masked</span><i style="width:71%"></i></div></div>
+                    <p style="font-size:.82rem;color:var(--muted)">Peak power in simulated traces, about 35 against about 25 units.</p>
+                    <h4>My part</h4>
+                    <ul><li>Wrote two Python power trace generators: a baseline and one with masking and LSB randomization.</li><li>Implemented AES in Verilog and synthesized it in Xilinx Vivado for the RTL schematic and waveforms.</li><li>Generated 1,000 traces of 4,020 samples each.</li><li>Built a Difference-of-Means DPA attack on the first-round S-box output, testing all 256 key guesses.</li></ul>
+                    <a class="btn-gold" href="https://ieeexplore.ieee.org/document/11400217" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> Read on IEEE Xplore</a></article>`
+            },
+            certs: {
+                icon: 'fas fa-award', title: 'Certifications', sub: 'Udemy credentials', toggle: true,
+                html: v => v === 'grid'
+                    ? `<div class="v-tickets">` + certs.map(c => `<div class="v-ticket"><div class="top"><div class="iss"><i class="${c[0]}" style="color:var(--gold);font-size:1.1rem"></i><span>Issued by Udemy</span></div><h3>${c[1]}</h3><p>${c[2]}</p></div><div class="stub"><span>${c[3]}</span><button class="btn-gold" style="padding:6px 12px;font-size:.78rem" onclick="${certView(c)}"><i class="fas fa-eye"></i> View</button></div></div>`).join('') + `</div>`
+                    : certs.map(c => `<div class="v-link"><i class="${c[0]}"></i><div><h3>${c[1]}</h3><span>${c[3]} · Udemy</span></div><div class="act"><button class="btn-gold" style="padding:6px 12px;font-size:.78rem" onclick="${certView(c)}"><i class="fas fa-eye"></i> View</button></div></div>`).join('')
+            },
+            connect: {
+                icon: 'fas fa-link', title: 'Connect', sub: 'Best way to reach me is email', toggle: true,
+                html: v => v === 'grid'
+                    ? `<div class="v-grid">` + contacts.map(c => c.copy
+                        ? `<div class="v-card tile" onclick="copyText('${c.copy}', this)"><div class="ic"><i class="${c.ic}"></i></div><h3>${c.h}</h3><p style="word-break:break-all">${c.sub}</p><span class="more copy-status">Tap to copy</span><a class="btn-secondary" href="${c.act[1]}" onclick="event.stopPropagation()">${c.act[0]}</a></div>`
+                        : `<a class="v-card tile" href="${c.href}" target="_blank" rel="noopener"><div class="ic"><i class="${c.ic}"></i></div><h3>${c.h}</h3><p style="word-break:break-all">${c.sub}</p><span class="more">Open <i class="fas fa-arrow-right"></i></span></a>`).join('') + `</div>`
+                    : contacts.map(c => c.copy
+                        ? `<div class="v-link" style="cursor:pointer" onclick="copyText('${c.copy}', this)"><i class="${c.ic}"></i><div><h3>${c.h}</h3><span>${c.sub}</span></div><div class="act"><span class="copy-status" style="color:var(--gold);font-size:.82rem">Copy</span><a class="btn-secondary" href="${c.act[1]}" onclick="event.stopPropagation()">${c.act[0]}</a></div></div>`
+                        : `<a class="v-link" href="${c.href}" target="_blank" rel="noopener"><i class="${c.ic}"></i><div><h3>${c.h}</h3><span>${c.sub}</span></div><div class="act"><span class="btn-secondary">Open</span></div></a>`).join('')
+            }
+        };
+
+        function copyText(text, el) {
+            const done = () => {
+                const s = el.querySelector('.copy-status');
+                if (!s) return;
+                const prev = s.textContent; s.textContent = 'Copied';
+                setTimeout(() => { s.textContent = prev; }, 1800);
+            };
+            const fallback = () => {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try { if (document.execCommand('copy')) done(); } catch (e) {}
+                document.body.removeChild(ta);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done, fallback);
+            } else {
+                fallback();
+            }
+        }
+
+        /* ═══ 7. PANEL ═══ */
+        let lastFocus = null, currentSection = null;
+        const viewMode = 'grid';
+
+        function showPanel(icon, title, sub, html) {
+            const fresh = !overlayEl.classList.contains('open');
+            if (fresh) lastFocus = document.activeElement;
+            document.getElementById('detail-icon').innerHTML = icon;
+            document.getElementById('detail-title').textContent = title;
+            document.getElementById('detail-sub').textContent = sub;
+            const b = document.getElementById('detail-body');
+            b.innerHTML = html; b.scrollTop = 0;
+            b.classList.remove('swap'); void b.offsetWidth; b.classList.add('swap');
+            overlayEl.classList.add('open');
+            if (fresh) overlayEl.querySelector('.v-close').focus({ preventScroll: true });
+        }
+
+        function openSection(id) {
+            const d = sectionContent[id];
+            if (!d) return;
+            currentSection = id;
+            showPanel(`<i class="${d.icon}"></i>`, d.title, d.sub, d.html(viewMode));
+        }
+
+        function openProjectBrief(key) {
+            const p = projectData[key];
+            if (!p) return;
+            currentSection = null;
+            const stack = p.techStack.map(t => `<li><i class="${t.icon}"></i><span><b>${t.name}</b>${t.desc}</span></li>`).join('');
+            const list = p.features.map(f => `<li>${f}</li>`).join('');
+            const el = p.howto ? 'ol' : 'ul';
+            const live = p.liveDemo ? `<a class="btn-secondary" href="${p.liveDemo}" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> Live demo</a>` : '';
+            showPanel(`<span style="font-size:1.2rem">${p.emoji}</span>`, p.title, p.category, `
+                <button class="btn-secondary" onclick="openSection('projects')"><i class="fas fa-arrow-left"></i> All projects</button>
+                <div class="v-sheet">
+                    <aside><h4>Built with</h4><ul class="v-stack">${stack}</ul>
+                        <div class="v-links"><a class="btn-gold" href="${p.github}" target="_blank" rel="noopener"><i class="fab fa-github"></i> View on GitHub</a>${live}</div></aside>
+                    <div><h4>Overview</h4><p class="v-lead">${p.overview}</p>
+                        <h4>${p.howto ? 'Run it locally' : 'What it does'}</h4><${el} class="v-list">${list}</${el}></div>
+                </div>`, false);
+        }
+
+        function closeDetail() {
+            overlayEl.classList.remove('open');
+            currentSection = null;
+            if (!mobile) { camX = 0; camY = 0; camScale = 1; applyCamera(); }
+            if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+            kick();
+        }
+
+        function openIframe(url, title = 'Document Preview', downloadUrl = '') {
+            document.getElementById('iframe-title').textContent = title;
+            const dl = document.getElementById('iframe-download');
+            if (downloadUrl) { dl.href = downloadUrl; dl.style.display = 'inline-flex'; } else { dl.style.display = 'none'; }
+            document.getElementById('modal-frame').src = url;
+            iframeModalEl.classList.add('open');
+        }
+
+        function closeIframe() {
+            iframeModalEl.classList.remove('open');
+            document.getElementById('modal-frame').src = '';
+            if (!overlayEl.classList.contains('open')) kick();
+        }
+
+        function toggleTheme() {
             document.body.classList.toggle('light-mode');
-            toggleBtn.textContent = document.body.classList.contains('light-mode') ? '☀️' : '🌙';
-        });
-
-        // ── Contact Form ──
-        document.getElementById('contact-form').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const name = document.getElementById('from_name').value;
-            const email = document.getElementById('from_email').value;
-            const message = document.getElementById('message').value;
-            const status = document.getElementById('form-status');
-
-            const subject = encodeURIComponent('Portfolio Message from ' + name);
-            const body = encodeURIComponent(
-                'Name: ' + name + '\n' +
-                'Email: ' + email + '\n\n' +
-                'Message:\n' + message
-            );
-
-            window.location.href = 'mailto:jayaramknss@gmail.com?subject=' + subject + '&body=' + body;
-
-            status.style.color = '#27ae60';
-            status.textContent = '✅ Your email app is opening with the message ready to send!';
-
-            setTimeout(() => {
-                status.textContent = '';
-                document.getElementById('contact-form').reset();
-            }, 4000);
-        });
-
-        // ── Resume Modal ──
-        function openResume() {
-            const modal = document.getElementById('resume-modal');
-            document.getElementById('resume-frame').src = 'https://drive.google.com/file/d/1Tqnmmprvp5_6ofZQcnoNn86s52Q1qsel/preview';
-            modal.style.display = 'flex';
-            document.body.style.overflow = 'hidden';
+            const light = document.body.classList.contains('light-mode');
+            document.getElementById('theme-btn').textContent = light ? '☀️' : '🌙';
+            const m = document.querySelector('meta[name="theme-color"]');
+            if (m) m.content = light ? '#f4f4ef' : '#0d0d0d';
         }
 
-        function closeResume() {
-            const modal = document.getElementById('resume-modal');
-            modal.style.display = 'none';
-            document.getElementById('resume-frame').src = '';
-            document.body.style.overflow = 'auto';
-        }
+        /* Hub role */
+        const hubRoleEl = document.getElementById('hub-typing');
+        if (hubRoleEl) hubRoleEl.textContent = 'Backend Developer';
 
-        document.getElementById('resume-modal').addEventListener('click', function(e) {
-            if (e.target === this) closeResume();
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                if (iframeModalEl.classList.contains('open')) closeIframe();
+                else if (overlayEl.classList.contains('open')) closeDetail();
+            }
         });
-
-        function openCert(url) {
-            const modal = document.getElementById('resume-modal');
-            document.getElementById('resume-frame').src = url;
-            modal.style.display = 'flex';
-            document.body.style.overflow = 'hidden';
-        }
-
     </script>
-    <script src="mobile.js"></script>
 </body>
 </html>
