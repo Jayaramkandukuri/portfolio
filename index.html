@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#0d0d0d">
-    <title>Jayaram Kandukuri | Interactive Web Portfolio</title>
+    <title>Jayaram Kandukuri | Web Portfolio</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/devicon.min.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@600;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
@@ -186,7 +187,7 @@
             -webkit-backdrop-filter: blur(18px);
             border: 1px solid var(--border);
             border-radius: 16px;
-            padding: 13px 18px;
+            padding: 11px 18px;
             display: flex; align-items: center; gap: 12px;
             box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
             min-width: 165px;
@@ -202,6 +203,49 @@
             font-size: 1.05rem;
             flex-shrink: 0;
         }
+
+        /* ── Real 3D icons (Fluent 3D emoji; emoji fallback if offline) ── */
+        .i3d {
+            display: inline-block;
+            width: var(--s, 38px); height: var(--s, 38px);
+            perspective: 220px;
+            transform-style: preserve-3d;
+            animation: i3dswing 5s ease-in-out infinite alternate;
+            flex-shrink: 0;
+        }
+        .i3d img, .i3d .fb {
+            width: 100%; height: 100%;
+            object-fit: contain;
+            display: block;
+            pointer-events: none;
+            filter: drop-shadow(0 5px 4px rgba(0,0,0,.5)) drop-shadow(0 0 1px rgba(0,0,0,.3));
+            transition: transform .35s cubic-bezier(.16,1,.3,1);
+        }
+        .i3d .fb { display: flex; align-items: center; justify-content: center; font-size: calc(var(--s, 38px) * .82); line-height: 1; }
+        .i3d svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 4px 3px rgba(0,0,0,.5)); transition: transform .35s cubic-bezier(.16,1,.3,1); }
+        @media (hover: hover) { .web-node:hover .i3d svg { transform: scale(1.18) translateY(-3px); } }
+        .fa3d { display: inline-flex; align-items: center; justify-content: center; }
+        .fa3d i {
+            font-size: calc(var(--s, 38px) * .74);
+            background: linear-gradient(145deg, #ffffff 0%, #9aa3b2 100%);
+            -webkit-background-clip: text; background-clip: text;
+            -webkit-text-fill-color: transparent; color: transparent;
+            filter: drop-shadow(0 4px 3px rgba(0,0,0,.55));
+            transition: transform .35s cubic-bezier(.16,1,.3,1);
+        }
+        body.light-mode .fa3d i { background: linear-gradient(145deg, #3f3f46 0%, #111114 100%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 3px 2px rgba(0,0,0,.25)); }
+        .fa3d.color i, body.light-mode .fa3d.color i { background: linear-gradient(160deg, #ffe066 0%, #ff9f1c 42%, #ef476f 100%); -webkit-background-clip: text; background-clip: text; }
+        @media (hover: hover) { .web-node:hover .fa3d i { transform: scale(1.18) translateY(-3px); } }
+        .v-skill-card .sk-img { width: 34px; height: 34px; object-fit: contain; display: block; margin-bottom: 2px; }
+        @keyframes mIn { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+        @keyframes i3dswing {
+            from { transform: rotateX(6deg) rotateY(-16deg); }
+            to   { transform: rotateX(-4deg) rotateY(16deg); }
+        }
+        @media (hover: hover) {
+            .web-node:hover .i3d img, .web-node:hover .i3d .fb { transform: scale(1.18) translateY(-3px); }
+        }
+
         .node-meta { display: flex; flex-direction: column; min-width: 0; }
         .node-title { font-size: 0.9rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .node-sub { font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
@@ -293,7 +337,7 @@
         .v-facts div{display:grid;grid-template-columns:140px 1fr;gap:16px;padding:12px 0;border-bottom:1px solid var(--border);font-size:.9rem}
         .v-facts dt{color:var(--muted)}
 
-        /* Education timeline (dot beside text, no card boxes) */
+        /* Education / Experience timeline (dot beside text, no card boxes) */
         .v-edu{position:relative;padding-left:34px;display:flex;flex-direction:column;gap:24px}
         .v-edu::before{content:"";position:absolute;left:9px;top:10px;bottom:10px;width:2px;background:var(--gold)}
         .v-edu-item{position:relative}
@@ -302,23 +346,20 @@
         .v-edu-yr{display:inline-block;background:var(--gold);color:#111;font-size:.76rem;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:8px}
         .v-edu-card h3{font-size:1.08rem;color:var(--gold);margin-bottom:4px}
         .v-edu-card p{color:var(--text);font-size:.92rem;opacity:.85}
+        .v-exp-gap{margin-top:30px !important}
 
-        /* Skills & Tools (centered cards matching Image 2) */
+        /* Skills & Tools (centered cards) */
         .v-sec-head{text-align:center;font-size:1.45rem;font-weight:700;margin:0 0 18px;color:var(--text)}
         .v-sec-head.spaced{margin-top:30px}
         .v-skills-flex{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
         .v-skill-card{width:138px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:16px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:var(--transition)}
         .v-skill-card:hover{border-color:var(--gold-border);transform:translateY(-2px)}
-        .v-skill-card i{font-size:1.5rem;color:var(--gold);margin-bottom:2px}
+        .v-skill-card .sk-ic{font-size:1.9rem;line-height:1;margin-bottom:2px;display:block}
         .v-skill-card b{font-size:.9rem;color:var(--text)}
         .v-skill-card span{font-size:.76rem;color:var(--gold);font-weight:600}
         .v-skill-bar{width:100%;height:5px;background:rgba(255,255,255,.1);border-radius:999px;overflow:hidden;margin-top:4px}
         body.light-mode .v-skill-bar{background:rgba(0,0,0,.1)}
         .v-skill-bar i{display:block;height:100%;background:var(--gold);border-radius:999px;font-size:0;margin:0}
-        .v-tool-card{width:142px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:18px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;transition:var(--transition)}
-        .v-tool-card:hover{border-color:var(--gold-border);transform:translateY(-2px)}
-        .v-tool-card i{font-size:1.45rem;color:var(--gold)}
-        .v-tool-card b{font-size:.88rem;color:var(--text)}
 
         /* Project list rows */
         .v-row{display:grid;grid-template-columns:44px 1fr auto;gap:16px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--border);color:var(--text);padding:18px 8px;cursor:pointer;font:inherit;transition:background .25s}
@@ -336,7 +377,8 @@
         .v-card{position:relative;text-align:left;font:inherit;color:var(--text);background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px;cursor:pointer;text-decoration:none;transition:var(--transition);overflow:hidden}
         .v-card::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--gold);opacity:0;transition:opacity .25s}
         .v-card .em{font-size:1.9rem;line-height:1}
-        .v-card .ic{color:var(--gold);display:flex;align-items:center;justify-content:flex-start;font-size:1.35rem}
+        .v-card .ic{color:var(--text);display:flex;align-items:center;justify-content:flex-start;width:24px;height:24px}
+        .v-card .ic img,.v-card .ic svg{width:24px;height:24px;object-fit:contain;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
         .v-card h3{font-size:1.02rem;line-height:1.35}
         .v-card p{color:var(--muted);font-size:.86rem;line-height:1.55}
         .v-card .more{margin-top:auto;color:var(--gold);font-size:.8rem;font-weight:600;padding-top:4px}
@@ -407,8 +449,14 @@
             .v-toggle button{padding:7px 10px}
             .v-body{padding:20px 16px calc(26px + env(safe-area-inset-bottom))}
 
-            .bg-photo-wrap{top:0;left:0;right:0;width:100%;height:28%;padding-top:4px}
-            .bg-photo-fade{background:linear-gradient(to top,var(--bg) 0%,transparent 25%)}
+            /* Hero portrait: taller, glowing, fading into the page so the name card overlaps it */
+            .bg-photo-wrap{top:0;left:0;right:0;width:100%;height:46%;padding-top:0}
+            .bg-photo-wrap::before{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse 70% 60% at 50% 78%,rgba(243,156,18,.28),transparent 70%)}
+            .bg-photo-wrap img{position:relative;z-index:1}
+            .bg-photo-fade{z-index:2;background:linear-gradient(to top,var(--bg) 0%,var(--bg) 6%,rgba(0,0,0,0) 52%)}
+            body.light-mode .bg-photo-fade{background:linear-gradient(to top,var(--bg) 0%,var(--bg) 6%,rgba(244,244,239,0) 52%)}
+            .web-node .node-hub{box-shadow:0 0 28px rgba(243,156,18,.3),0 10px 26px rgba(0,0,0,.6)}
+            .node-pill,.node-hub{animation:mIn .5s cubic-bezier(.16,1,.3,1) backwards}
             .top-hud{top:calc(10px + env(safe-area-inset-top));right:12px}
             .hud-btn{width:38px;height:38px}
             #web-viewport{cursor:default}
@@ -416,17 +464,17 @@
             .node-hub{min-width:0;width:clamp(190px,60vw,240px);padding:10px 14px;border-radius:16px}
             .hub-info h1{font-size:1.02rem;margin-bottom:2px}
             .hub-typing{font-size:.74rem}
-            .node-pill{min-width:0;width:var(--pw);padding:8px 9px;gap:7px;border-radius:12px;box-shadow:0 6px 16px rgba(0,0,0,.4)}
-            .node-icon{font-size:.85rem}
+            .node-pill{min-width:0;width:var(--pw);padding:7px 9px;gap:7px;border-radius:12px;box-shadow:0 6px 16px rgba(0,0,0,.4)}
             .node-title{font-size:clamp(.66rem,3.1vw,.78rem)}
             .node-sub{display:none}
             .bottom-hint{display:none}
+            .i3d{animation:none;transform:rotateX(4deg) rotateY(-10deg)}
 
             .v-facts div,.v-sheet{grid-template-columns:1fr}
             .v-facts div{gap:2px}
             .v-sheet{gap:20px}
             .v-sheet aside{border-right:0;padding-right:0}
-            .v-skill-card,.v-tool-card{width:calc(50% - 7px)}
+            .v-skill-card{width:calc(50% - 7px)}
             .v-row{grid-template-columns:36px 1fr}
             .v-row .tg{display:none}
             .v-paper{padding:20px 18px}
@@ -441,7 +489,7 @@
             .v-tickets{grid-template-columns:1fr}
         }
         @media (max-width: 360px){ .v-grid{grid-template-columns:1fr} }
-        @media (prefers-reduced-motion: reduce){ #web-world{transition:none} }
+        @media (prefers-reduced-motion: reduce){ #web-world{transition:none} .i3d{animation:none} }
     </style>
 </head>
 <body>
@@ -491,6 +539,28 @@
     </div>
 
     <script>
+        /* ═══ 0. REAL 3D ICONS ═══ */
+        // [Fluent 3D folder, file stem, emoji fallback]
+        const ICONS3D = {
+            education:    ['Graduation cap', 'graduation_cap', '🎓'],
+            experience:   ['Briefcase',      'briefcase',      '💼'],
+            projects:     ['svg-folder'],
+            publications: ['Page facing up', 'page_facing_up', '📄'],
+            skills:       ['fa', 'fas fa-code'],       // original icon, neutral (no yellow)
+            certs:        ['svg'], // multicolour award badge
+            resume:       ['Inbox tray',     'inbox_tray',     '📥'],
+            connect:      ['Link',           'link',           '🔗']
+        };
+        function icon3d(id, size) {
+            const d = ICONS3D[id];
+            if (!d) return '';
+            if (d[0] === 'svg-folder') return `<span class="i3d" style="--s:${size}px"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="gfoldb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#b45309"/></linearGradient><linearGradient id="gfoldf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset=".55" stop-color="#f39c12"/><stop offset="1" stop-color="#d97706"/></linearGradient></defs><path d="M6 16a5 5 0 0 1 5-5h14l5 6h21a5 5 0 0 1 5 5v6H15l-9 22V16Z" fill="url(#gfoldb)"/><path d="M13 27h44a4 4 0 0 1 3.87 5l-5.2 20a5 5 0 0 1-4.84 3.75H9.5A4.5 4.5 0 0 1 5.14 50l4.02-19.5A4.5 4.5 0 0 1 13 27Z" fill="url(#gfoldf)"/></svg></span>`;
+            if (d[0] === 'svg') return `<span class="i3d" style="--s:${size}px"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="gmedal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff176"/><stop offset=".55" stop-color="#ffb300"/><stop offset="1" stop-color="#f57c00"/></linearGradient><linearGradient id="grib1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#c62828"/></linearGradient><linearGradient id="grib2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4dabf7"/><stop offset="1" stop-color="#1c5fd1"/></linearGradient></defs><polygon points="19,36 10,61 23,55 30,63 35,38" fill="url(#grib1)"/><polygon points="45,36 54,61 41,55 34,63 29,38" fill="url(#grib2)"/><circle cx="32" cy="24" r="19" fill="url(#gmedal)" stroke="#c77d0a" stroke-width="1.5"/><circle cx="32" cy="24" r="13" fill="none" stroke="#fff3b0" stroke-width="2"/><polygon points="32,16 34.06,21.17 39.61,21.53 35.33,25.08 36.7,30.47 32,27.5 27.3,30.47 28.67,25.08 24.39,21.53 29.94,21.17" fill="#fff"/></svg></span>`;
+            if (d[0] === 'fa') return `<span class="i3d fa3d${d[2] === 'color' ? ' color' : ''}" style="--s:${size}px"><i class="${d[1]}"></i></span>`;
+            const url = 'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/' + encodeURIComponent(d[0]) + '/3D/' + d[1] + '_3d.png';
+            return `<span class="i3d" style="--s:${size}px"><img src="${url}" alt="" loading="lazy" decoding="async" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'fb',textContent:'${d[2]}'}))"></span>`;
+        }
+
         /* ═══ 1. LAYOUT ═══ */
         const isMobile = () => window.innerWidth <= 768;
         let mobile = isMobile();
@@ -515,17 +585,16 @@
                 const spreadY = Math.min(h * 0.31, 245);
                 return [
                     { id: 'hub', type: 'hub', x: 0, y: 0, title: 'Jayaram Kandukuri' },
-                    { id: 'education', type: 'pill', x: 0, y: -spreadY, icon: 'fas fa-graduation-cap', title: 'Education', sub: 'SRM AP (2021–2025)' },
-                    { id: 'projects', type: 'pill', x: -spreadX, y: -spreadY * 0.48, icon: 'fas fa-folder-open', title: 'Projects', sub: '2 Core Builds' },
-                    { id: 'publications', type: 'pill', x: -spreadX * 0.92, y: spreadY * 0.52, icon: 'fas fa-file-alt', title: 'Publications', sub: 'IEEE Paper (2025)' },
-                    { id: 'skills', type: 'pill', x: spreadX, y: -spreadY * 0.48, icon: 'fas fa-code', title: 'Skills & Tools', sub: 'C, Python, Verilog, SQL' },
-                    { id: 'certs', type: 'pill', x: spreadX * 0.92, y: spreadY * 0.52, icon: 'fas fa-award', title: 'Certifications', sub: '3 Udemy Certificates' },
-                    { id: 'resume', type: 'pill', x: -spreadX * 0.48, y: spreadY * 0.98, icon: 'fas fa-file-download', title: 'Download Resume', sub: 'View & Save PDF' },
-                    { id: 'connect', type: 'pill', x: spreadX * 0.52, y: spreadY * 0.98, icon: 'fas fa-link', title: 'Connect', sub: 'GitHub • LinkedIn • Mail' },
+                    { id: 'education', type: 'pill', x: -spreadX * 0.5, y: -spreadY, title: 'Education', sub: 'SRM AP (2021–2025)' },
+                    { id: 'experience', type: 'pill', x: spreadX * 0.5, y: -spreadY, title: 'Experience', sub: 'Eficens (2025–Present)' },
+                    { id: 'projects', type: 'pill', x: -spreadX, y: -spreadY * 0.48, title: 'Projects', sub: '2 Core Builds' },
+                    { id: 'publications', type: 'pill', x: -spreadX * 0.92, y: spreadY * 0.52, title: 'Publications', sub: 'IEEE Paper (2025)' },
+                    { id: 'skills', type: 'pill', x: spreadX, y: -spreadY * 0.48, title: 'Skills & Tools', sub: 'Python, Django, SQL, C, Git' },
+                    { id: 'certs', type: 'pill', x: spreadX * 0.92, y: spreadY * 0.52, title: 'Certifications', sub: '3 Udemy Certificates' },
+                    { id: 'resume', type: 'pill', x: -spreadX * 0.48, y: spreadY * 0.98, title: 'Download Resume', sub: 'View & Save PDF' },
+                    { id: 'connect', type: 'pill', x: spreadX * 0.52, y: spreadY * 0.98, title: 'Connect', sub: 'GitHub • LinkedIn • Mail' },
                     { id: 'proj-doorlock', type: 'mini', x: -spreadX - 155, y: -spreadY * 0.92, emoji: '🔐', title: 'Door Lock' },
                     { id: 'proj-ev', type: 'mini', x: -spreadX - 175, y: -spreadY * 0.64, emoji: '⚡', title: 'EV Charge ML' }
-                    // { id: 'proj-library', type: 'mini', x: -spreadX - 170, y: -spreadY * 0.36, emoji: '📚', title: 'Library Django' },
-                    // { id: 'proj-employee', type: 'mini', x: -spreadX - 150, y: -spreadY * 0.08, emoji: '👥', title: 'Employee Java' }
                 ];
             }
 
@@ -533,13 +602,14 @@
             const row = r => (r - 2) * L.pitch; // rows -2..+2 around center
             return [
                 { id: 'hub', type: 'hub', x: 0, y: row(0), title: 'Jayaram Kandukuri' },
-                { id: 'education', type: 'pill', x: -L.dx, y: row(1), icon: 'fas fa-graduation-cap', title: 'Education' },
-                { id: 'skills', type: 'pill', x: L.dx, y: row(1), icon: 'fas fa-code', title: 'Skills & Tools' },
-                { id: 'projects', type: 'pill', x: -L.dx, y: row(2), icon: 'fas fa-folder-open', title: 'Projects' },
-                { id: 'publications', type: 'pill', x: L.dx, y: row(2), icon: 'fas fa-file-alt', title: 'Publications' },
-                { id: 'certs', type: 'pill', x: -L.dx, y: row(3), icon: 'fas fa-award', title: 'Certifications' },
-                { id: 'connect', type: 'pill', x: L.dx, y: row(3), icon: 'fas fa-link', title: 'Connect' },
-                { id: 'resume', type: 'pill', x: 0, y: row(4), icon: 'fas fa-file-download', title: 'Download Resume' }
+                { id: 'education', type: 'pill', x: -L.dx, y: row(1), title: 'Education' },
+                { id: 'experience', type: 'pill', x: L.dx, y: row(1), title: 'Experience' },
+                { id: 'skills', type: 'pill', x: -L.dx, y: row(2), title: 'Skills & Tools' },
+                { id: 'projects', type: 'pill', x: L.dx, y: row(2), title: 'Projects' },
+                { id: 'publications', type: 'pill', x: -L.dx, y: row(3), title: 'Publications' },
+                { id: 'certs', type: 'pill', x: L.dx, y: row(3), title: 'Certifications' },
+                { id: 'connect', type: 'pill', x: -L.dx, y: row(4), title: 'Connect' },
+                { id: 'resume', type: 'pill', x: L.dx, y: row(4), title: 'Download Resume' }
             ];
         }
 
@@ -558,13 +628,13 @@
         applyMobileVars();
 
         const edges = [
-            ['hub', 'education'], ['hub', 'skills'], ['hub', 'certs'],
+            ['hub', 'education'], ['hub', 'experience'], ['hub', 'skills'], ['hub', 'certs'],
             ['hub', 'projects'], ['hub', 'publications'], ['hub', 'resume'], ['hub', 'connect'],
             ...(mobile ? [] : [
                 ['skills', 'certs', true], ['skills', 'projects', true], ['skills', 'publications', true],
                 ['education', 'publications', true],
+                ['experience', 'skills', true], ['experience', 'education', true],
                 ['projects', 'proj-doorlock', true], ['projects', 'proj-ev', true]
-                // ['projects', 'proj-library', true], ['projects', 'proj-employee', true]
             ])
         ];
 
@@ -586,7 +656,7 @@
             if (node.type === 'hub') {
                 el.innerHTML = `<div class="node-hub"><div class="hub-info"><h1>${node.title}</h1><div class="hub-typing" id="hub-typing">Backend Developer</div></div></div>`;
             } else if (node.type === 'pill') {
-                el.innerHTML = `<div class="node-pill"><div class="node-icon"><i class="${node.icon}"></i></div><div class="node-meta"><span class="node-title">${node.title}</span>${node.sub ? `<span class="node-sub">${node.sub}</span>` : ''}</div></div>`;
+                el.innerHTML = `<div class="node-pill"><div class="node-icon">${icon3d(node.id, mobile ? 18 : 24)}</div><div class="node-meta"><span class="node-title">${node.title}</span>${node.sub ? `<span class="node-sub">${node.sub}</span>` : ''}</div></div>`;
             } else {
                 el.innerHTML = `<div class="node-mini"><span>${node.emoji}</span><span>${node.title}</span></div>`;
             }
@@ -596,6 +666,7 @@
             el.addEventListener('click', () => { if (wasDragged) return; focusAndOpenNode(node); });
             el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-label', node.title || node.id);
             el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); focusAndOpenNode(node); } });
+            if (mobile && el.firstElementChild) el.firstElementChild.style.animationDelay = (120 + idx * 70) + 'ms';
             worldEl.appendChild(el);
             nodeElements[node.id] = el;
             // initial position (before first frame)
@@ -889,28 +960,46 @@
             ['2019', 'Class 10th - Secondary Education', 'Board of Secondary Education, Andhra Pradesh']
         ];
 
-        const skillsList = [
-            ['fas fa-code', 'C', 65],
-            ['fab fa-python', 'Python', 70],
-            ['fab fa-html5', 'HTML', 60],
-            ['fab fa-css3-alt', 'CSS', 50],
-            ['fas fa-database', 'SQL', 65],
-            ['fas fa-microchip', 'Verilog', 50],
-            ['fas fa-wave-square', 'VHDL', 50]
-        ];
-        const toolsList = [
-            ['fab fa-git-alt', 'Git'],
-            ['fab fa-bitbucket', 'BitBucket'],
-            ['fab fa-jira', 'Jira'],
-            ['fab fa-github', 'GitHub'],
-            ['fab fa-gitlab', 'GitLab']
-        ];
+        const expData = {
+            period: 'June 2025 – Present',
+            role: 'Associate Software Developer',
+            company: 'Eficens',
+            does: [
+                'Design and build RESTful APIs with Django that power the platform’s web application.',
+                'Implement CRUD operations, authentication-ready API structures and modular backend components.',
+                'Manage and optimize PostgreSQL databases, including query tuning for slow dashboard endpoints.',
+                'Test, validate and debug APIs with Postman to keep them reliable and fast.'
+            ],
+            focus: [
+                'Speeding up data-heavy dashboard APIs with query optimization and Redis caching.',
+                'Moving long-running processing to Kafka-based asynchronous jobs.',
+            ]
+        };
 
+        // [name, percent, icon image (null = Font Awesome), fallback FA class, color]
+        const si = (slug, color) => `https://cdn.simpleicons.org/${slug}/${color}`;
+        const skillsList = [
+            ['Python', 70, 'https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/python/python-original.svg', 'fab fa-python', '#4B8BBE'],
+            ['Django', 65, si('django', '44B78B'), 'fas fa-leaf', '#44B78B'],
+            ['SQL', 65, null, 'fas fa-database', '#4F8EF7'],
+            ['C', 65, si('c', 'A8B9CC'), 'fas fa-copyright', '#A8B9CC'],
+            ['Git', 70, si('git', 'F05032'), 'fab fa-git-alt', '#F05032']
+        ];
+        function skIcon(s) {
+            const [, , img, fb, color] = s;
+            if (!img) return `<i class="sk-ic ${fb}" style="color:${color}"></i>`;
+            return `<img class="sk-img" src="${img}" alt="" onerror="this.outerHTML='<i class=\\'sk-ic ${fb}\\' style=\\'color:${color}\\'></i>'">`;
+        }
+
+        const gmailSvg = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M1.5 8.6V18A1.5 1.5 0 0 0 3 19.5h3V12L1.5 8.6Z"/><path fill="#34A853" d="M22.5 8.6V18a1.5 1.5 0 0 1-1.5 1.5h-3V12l4.5-3.4Z"/><path fill="#EA4335" d="M6 12V6.55l6 4.5 6-4.5V12l-6 4.5L6 12Z"/><path fill="#C5221F" d="M1.5 8.6V6.55c0-1.4 1.56-2.2 2.68-1.36L6 6.55V12L1.5 8.6Z"/><path fill="#FBBC05" d="M22.5 8.6V6.55c0-1.4-1.56-2.2-2.68-1.36L18 6.55V12l4.5-3.4Z"/></svg>`;
+        const ghSvg = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>`;
+        const liSvg = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#0A66C2"/><path fill="#fff" d="M7.5 9.5H5v9h2.5v-9ZM6.25 5.25a1.45 1.45 0 1 0 0 2.9 1.45 1.45 0 0 0 0-2.9ZM19 13.2c0-2.6-1.4-3.9-3.35-3.9-1.55 0-2.25.85-2.65 1.45V9.5H10.5c.03.7 0 9 0 9H13v-5.03c0-.27.02-.54.1-.73.22-.54.71-1.1 1.54-1.1 1.09 0 1.52.83 1.52 2.05V18.5H19v-5.3Z"/></svg>`;
+        const callSvg = `<svg viewBox="0 0 24 24" fill="#22c55e" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2Z"/></svg>`;
         const contacts = [
-            { ic: 'fas fa-envelope', h: 'Email', sub: 'jayaramknss@gmail.com', copy: 'jayaramknss@gmail.com', act: ['Write', 'mailto:jayaramknss@gmail.com'] },
-            { ic: 'fab fa-github', h: 'GitHub', sub: '@Jayaramkandukuri', href: 'https://github.com/Jayaramkandukuri' },
-            { ic: 'fab fa-linkedin-in', h: 'LinkedIn', sub: 'in/jayaram-kandukuri', href: 'https://www.linkedin.com/in/jayaram-kandukuri/' },
-            { ic: 'fas fa-phone-alt', h: 'Phone', sub: '+91 9493059344', copy: '+919493059344', act: ['Call', 'tel:+919493059344'] }
+            { icHtml: gmailSvg, h: 'Email', sub: 'jayaramknss@gmail.com', copy: 'jayaramknss@gmail.com', act: ['Write', 'mailto:jayaramknss@gmail.com'] },
+            { icHtml: ghSvg, h: 'GitHub', sub: '@Jayaramkandukuri', href: 'https://github.com/Jayaramkandukuri' },
+            { icHtml: liSvg, h: 'LinkedIn', sub: 'in/jayaram-kandukuri', href: 'https://www.linkedin.com/in/jayaram-kandukuri/' },
+            { icHtml: callSvg, h: 'Phone', sub: '+91 9493059344', copy: '+919493059344', act: ['Call', 'tel:+919493059344'] }
         ];
 
         const sectionContent = {
@@ -926,16 +1015,21 @@
                 icon: 'fas fa-graduation-cap', title: 'Education', sub: 'Academic journey', toggle: false,
                 html: () => `<div class="v-edu">` + eduData.map(e => `<div class="v-edu-item"><div class="v-edu-dot"></div><div class="v-edu-card"><span class="v-edu-yr">${e[0]}</span><h3>${e[1]}</h3><p>${e[2]}</p></div></div>`).join('') + `</div>`
             },
+            experience: {
+                icon: 'fas fa-briefcase', title: 'Experience', sub: 'Where I work now', toggle: false,
+                html: () => `
+                    <div class="v-edu"><div class="v-edu-item"><div class="v-edu-dot"></div><div class="v-edu-card"><span class="v-edu-yr">${expData.period}</span><h3>${expData.role}</h3><p>${expData.company}</p></div></div></div>
+                    <h4 class="v-exp-gap">What I do</h4>
+                    <ul class="v-list">${expData.does.map(x => `<li>${x}</li>`).join('')}</ul>
+                    <h4 class="v-exp-gap">Recent focus</h4>
+                    <ul class="v-list">${expData.focus.map(x => `<li>${x}</li>`).join('')}</ul>`
+            },
             skills: {
-                icon: 'fas fa-code', title: 'Skills & Tools', sub: 'Technical proficiency', toggle: false,
+                icon: 'fas fa-code', title: 'Skills', sub: 'Technical proficiency', toggle: false,
                 html: () => `
                     <h3 class="v-sec-head">Skills</h3>
-                    <div class="v-skills-flex">` + skillsList.map(([ic, name, pct]) => `
-                        <div class="v-skill-card"><i class="${ic}"></i><b>${name}</b><span>${pct}%</span><div class="v-skill-bar"><i style="width:${pct}%"></i></div></div>
-                    `).join('') + `</div>
-                    <h3 class="v-sec-head spaced">Tools</h3>
-                    <div class="v-skills-flex">` + toolsList.map(([ic, name]) => `
-                        <div class="v-tool-card"><i class="${ic}"></i><b>${name}</b></div>
+                    <div class="v-skills-flex">` + skillsList.map(s => `
+                        <div class="v-skill-card">${skIcon(s)}<b>${s[0]}</b><span>${s[1]}%</span><div class="v-skill-bar"><i style="width:${s[1]}%"></i></div></div>
                     `).join('') + `</div>`
             },
             projects: {
@@ -969,11 +1063,11 @@
                 icon: 'fas fa-link', title: 'Connect', sub: 'Best way to reach me is email', toggle: true,
                 html: v => v === 'grid'
                     ? `<div class="v-grid">` + contacts.map(c => c.copy
-                        ? `<div class="v-card tile" onclick="copyText('${c.copy}', this)"><div class="ic"><i class="${c.ic}"></i></div><h3>${c.h}</h3><p style="word-break:break-all">${c.sub}</p><span class="more copy-status">Tap to copy</span><a class="btn-secondary" href="${c.act[1]}" onclick="event.stopPropagation()">${c.act[0]}</a></div>`
-                        : `<a class="v-card tile" href="${c.href}" target="_blank" rel="noopener"><div class="ic"><i class="${c.ic}"></i></div><h3>${c.h}</h3><p style="word-break:break-all">${c.sub}</p><span class="more">Open <i class="fas fa-arrow-right"></i></span></a>`).join('') + `</div>`
+                        ? `<div class="v-card tile" onclick="copyText('${c.copy}', this)"><div class="ic">${c.icHtml}</div><h3>${c.h}</h3><p style="word-break:break-all">${c.sub}</p><span class="more copy-status">Tap to copy</span><a class="btn-secondary" href="${c.act[1]}" onclick="event.stopPropagation()">${c.act[0]}</a></div>`
+                        : `<a class="v-card tile" href="${c.href}" target="_blank" rel="noopener"><div class="ic">${c.icHtml}</div><h3>${c.h}</h3><p style="word-break:break-all">${c.sub}</p><span class="more">Open <i class="fas fa-arrow-right"></i></span></a>`).join('') + `</div>`
                     : contacts.map(c => c.copy
-                        ? `<div class="v-link" style="cursor:pointer" onclick="copyText('${c.copy}', this)"><i class="${c.ic}"></i><div><h3>${c.h}</h3><span>${c.sub}</span></div><div class="act"><span class="copy-status" style="color:var(--gold);font-size:.82rem">Copy</span><a class="btn-secondary" href="${c.act[1]}" onclick="event.stopPropagation()">${c.act[0]}</a></div></div>`
-                        : `<a class="v-link" href="${c.href}" target="_blank" rel="noopener"><i class="${c.ic}"></i><div><h3>${c.h}</h3><span>${c.sub}</span></div><div class="act"><span class="btn-secondary">Open</span></div></a>`).join('')
+                        ? `<div class="v-link" style="cursor:pointer" onclick="copyText('${c.copy}', this)"><span class="ic" style="width:26px;height:26px">${c.icHtml}</span><div><h3>${c.h}</h3><span>${c.sub}</span></div><div class="act"><span class="copy-status" style="color:var(--gold);font-size:.82rem">Copy</span><a class="btn-secondary" href="${c.act[1]}" onclick="event.stopPropagation()">${c.act[0]}</a></div></div>`
+                        : `<a class="v-link" href="${c.href}" target="_blank" rel="noopener"><span class="ic" style="width:26px;height:26px">${c.icHtml}</span><div><h3>${c.h}</h3><span>${c.sub}</span></div><div class="act"><span class="btn-secondary">Open</span></div></a>`).join('')
             }
         };
 
@@ -1022,7 +1116,8 @@
             const d = sectionContent[id];
             if (!d) return;
             currentSection = id;
-            showPanel(`<i class="${d.icon}"></i>`, d.title, d.sub, d.html(viewMode));
+            const head = ICONS3D[id] ? icon3d(id, 26) : `<i class="${d.icon}"></i>`;
+            showPanel(head, d.title, d.sub, d.html(viewMode));
         }
 
         function openProjectBrief(key) {
